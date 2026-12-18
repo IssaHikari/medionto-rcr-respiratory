@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediOnto RCR — Aide au Diagnostic Respiratoire (SNOMED CT)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --primary-dark: #115e59;
+      --accent: #0284c7;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --ok: #16a34a;
+      --ok-bg: #f0fdf4;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+    }
+    .brand h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { font-size: 0.84rem; color: #cbd5e1; }
+    .header-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hbadge {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    nav.tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    nav.tabs button {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 13px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    nav.tabs button:hover { color: var(--primary); }
+    nav.tabs button.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    main { max-width: 1380px; margin: 22px auto; padding: 0 22px 40px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card h3 { font-size: 0.92rem; font-weight: 700; margin: 14px 0 8px; color: var(--muted); }
+
+    label.field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .vitals-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 195px;
+      overflow-y: auto;
+      padding: 4px 0;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.79rem;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+    .chip:hover { border-color: var(--primary); }
+    .chip.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+    .chip.risk.selected {
+      background: #fef3c7;
+      border-color: #d97706;
+      color: #92400e;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; margin-top: 14px; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); width: auto; }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .triage-banner {
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      border-left: 5px solid;
+    }
+    .triage-URGENT { background: var(--danger-bg); border-color: var(--danger); color: #991b1b; }
+    .triage-MODÉRÉ { background: var(--warn-bg); border-color: var(--warn); color: #92400e; }
+    .triage-FAIBLE { background: var(--ok-bg); border-color: var(--ok); color: #166534; }
+
+    .diag-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: var(--surface-alt);
+    }
+    .diag-item.top {
+      background: #f0fdfa;
+      border-color: var(--primary);
+    }
+    .diag-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .diag-title { font-weight: 700; font-size: 1rem; }
+    .score-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--primary);
+      color: #fff;
+    }
+    .progress-bar {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-fill { height: 100%; background: var(--primary); }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin: 2px 4px 2px 0;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .tag.snomed { background: #e0f2fe; color: #0369a1; }
+    .tag.owl { background: #ede9fe; color: #6d28d9; }
+    .tag.med { background: #dcfce7; color: #15803d; }
+    .tag.danger { background: #fee2e2; color: #b91c1c; }
+
+    .trace-list { list-style: none; padding-left: 0; }
+    .trace-list li {
+      padding: 7px 10px;
+      margin-bottom: 6px;
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      font-size: 0.84rem;
+      border-radius: 4px;
+    }
+
+    /* Knowledge Graph Canvas */
+    #graph-container {
+      position: relative;
+      height: 600px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0f172a;
+      overflow: hidden;
+    }
+    canvas#kg-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    .graph-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* SPARQL Table */
+    table.sparql-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-top: 10px;
+    }
+    table.sparql-table th, table.sparql-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    table.sparql-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--text);
+    }
+    table.sparql-table tr:nth-child(even) td { background: #f8fafc; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi .val { font-size: 1.75rem; font-weight: 800; color: var(--primary); }
+    .kpi .lbl { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>MediOnto RCR — Système Hospitalier d'Aide au Diagnostic</h1>
+      <p>Ontologie Médicale OWL 2 DL des Maladies Respiratoires (inspirée de SNOMED CT) &amp; Raisonnement Sémantique</p>
+    </div>
+    <div class="header-badges" id="header-badges">
+      <span class="hbadge">OWL 2 DL</span>
+      <span class="hbadge">SNOMED CT</span>
+      <span class="hbadge">SPARQL 1.1</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="active" onclick="switchTab('tab-diag', this)">1. Diagnostic &amp; Triage Patient</button>
+    <button onclick="switchTab('tab-graph', this)">2. Explorateur de Graphe Ontologique</button>
+    <button onclick="switchTab('tab-sparql', this)">3. Console SPARQL</button>
+    <button onclick="switchTab('tab-metrics', this)">4. Métriques &amp; Cohorte Hospitalière</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: DIAGNOSTIC -->
+    <section id="tab-diag" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Dossier Clinique d'Entrée</h2>
+          <label class="field-label">Charger un cas hospitalier pré-enregistré (ABox OWL) :</label>
+          <select id="preset-patient" onchange="loadPresetPatient()">
+            <option value="">-- Saisie manuelle --</option>
+          </select>
+
+          <div style="margin-top: 10px;">
+            <label class="field-label">Nom / Identifiant du patient :</label>
+            <input type="text" id="pat-name" value="Patient Consultation" />
+          </div>
+
+          <div class="vitals-row">
+            <div>
+              <label class="field-label">Âge (ans)</label>
+              <input type="number" id="pat-age" value="45" min="0" max="120" />
+            </div>
+            <div>
+              <label class="field-label">Température (°C)</label>
+              <input type="number" id="pat-temp" value="38.9" step="0.1" min="34" max="43" />
+            </div>
+            <div>
+              <label class="field-label">SpO2 (%)</label>
+              <input type="number" id="pat-spo2" value="95" min="60" max="100" />
+            </div>
+          </div>
+
+          <h3>Symptômes observés (SNOMED Findings)</h3>
+          <div class="chip-group" id="symptom-chips"></div>
+
+          <h3>Facteurs de risque &amp; Allergies</h3>
+          <div class="chip-group" id="risk-chips"></div>
+
+          <button class="btn btn-primary" onclick="runDiagnosis()">Lancer le Raisonnement Diagnostique</button>
+        </div>
+
+        <div>
+          <div class="card" id="diag-results-card">
+            <h2>Résultats du Raisonnement Clinique</h2>
+            <p style="color: var(--muted); font-size: 0.9rem;">
+              Sélectionnez des symptômes ou un patient hospitalier à gauche puis cliquez sur <strong>Lancer le Raisonnement Diagnostique</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KNOWLEDGE GRAPH -->
+    <section id="tab-graph" class="tab-panel">
+      <div class="card">
+        <h2>
+          <span>Graphe Sémantique de l'Ontologie (Maladies, Symptômes, Organes, Médicaments, Pathogènes)</span>
+          <select id="graph-focus" style="width: 280px;" onchange="loadGraph()">
+            <option value="">Toutes les pathologies (Graphe complet)</option>
+          </select>
+        </h2>
+        <div class="graph-legend">
+          <span><span class="legend-dot" style="background:#ef4444"></span>Maladie</span>
+          <span><span class="legend-dot" style="background:#38bdf8"></span>Symptôme</span>
+          <span><span class="legend-dot" style="background:#10b981"></span>Médicament</span>
+          <span><span class="legend-dot" style="background:#f59e0b"></span>Organe (Anatomie)</span>
+          <span><span class="legend-dot" style="background:#a855f7"></span>Pathogène</span>
+          <span><span class="legend-dot" style="background:#ec4899"></span>Facteur de risque</span>
+        </div>
+        <div id="graph-container">
+          <canvas id="kg-canvas"></canvas>
+        </div>
+        <div id="graph-node-info" style="margin-top: 10px; font-size: 0.88rem; color: var(--muted);">
+          Cliquez ou survolez un nœud du graphe pour inspecter son IRI, son libellé et son code SNOMED CT.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SPARQL -->
+    <section id="tab-sparql" class="tab-panel">
+      <div class="card">
+        <h2>Console d'Interrogation SPARQL 1.1</h2>
+        <label class="field-label">Requêtes prédéfinies du projet hospitalier :</label>
+        <select id="sparql-presets" onchange="selectSparqlPreset()" style="margin-bottom: 10px;"></select>
+        <p id="sparql-desc" style="font-size: 0.84rem; color: var(--muted); margin-bottom: 8px;"></p>
+        <textarea id="sparql-editor" rows="9" style="font-family: Consolas, monospace; font-size: 0.84rem;"></textarea>
+        <div style="margin-top: 10px; display: flex; gap: 10px; align-items: center;">
+          <button class="btn btn-primary" style="width: auto; margin-top: 0;" onclick="runSparql()">Exécuter la requête SPARQL</button>
+          <span id="sparql-status" style="font-size: 0.85rem; color: var(--muted);"></span>
+        </div>
+        <div id="sparql-output" style="overflow-x: auto; margin-top: 12px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: METRICS & PATIENTS -->
+    <section id="tab-metrics" class="tab-panel">
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="card">
+        <h2>Cohorte Hospitalière Modélisée (Instances ABox &amp; Triage OWL Automatique)</h2>
+        <div id="cohort-table"></div>
+      </div>
+      <div class="card">
+        <h2>Raisonnement Méréologique (Propagation `affects o partOf -&gt; affects`)</h2>
+        <div id="diseases-table"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let APP_DATA = null;
+    let selectedSymptoms = new Set(["HighFever", "ProductiveCough", "Dyspnea", "ChestPain"]);
+    let selectedRisks = new Set(["Smoking"]);
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+      if (id === "tab-graph") {
+        setTimeout(() => loadGraph(), 50);
+      }
+    }
+
+    async function initApp() {
+      const res = await fetch("/api/bootstrap");
+      APP_DATA = await res.json();
+
+      // Header badges
+      const m = APP_DATA.metrics;
+      document.getElementById("header-badges").innerHTML = `
+        <span class="hbadge">${m.total_classes} Classes OWL</span>
+        <span class="hbadge">${m.total_triples} Triplets RDF</span>
+        <span class="hbadge">${m.snomed_mapped_concepts} Codes SNOMED CT</span>
+      `;
+
+      // Symptom chips
+      const symContainer = document.getElementById("symptom-chips");
+      APP_DATA.symptoms.forEach(s => {
+        if (["UpperAirwaySymptom", "LowerAirwaySymptom", "SystemicSymptom"].includes(s.name)) return;
+        const el = document.createElement("span");
+        el.className = "chip" + (selectedSymptoms.has(s.name) ? " selected" : "");
+        el.textContent = s.label_fr;
+        el.dataset.name = s.name;
+        el.onclick = () => {
+          if (selectedSymptoms.has(s.name)) selectedSymptoms.delete(s.name);
+          else selectedSymptoms.add(s.name);
+          el.classList.toggle("selected");
+        };
+        symContainer.appendChild(el);
+      });
+
+      // Risk factor chips
+      const rfContainer = document.getElementById("risk-chips");
+      APP_DATA.risk_factors.forEach(r => {
+        const el = document.createElement("span");
+        el.className = "chip risk" + (selectedRisks.has(r.name) ? " selected" : "");
+        el.textContent = r.label_fr;
+        el.dataset.name = r.name;
+        el.onclick = () => {
+          if (selectedRisks.has(r.name)) selectedRisks.delete(r.name);
+          else selectedRisks.add(r.name);
+          el.classList.toggle("selected");
+        };
+        rfContainer.appendChild(el);
+      });
+
+      // Preset patients
+      const patSelect = document.getElementById("preset-patient");
+      APP_DATA.patients.forEach((p, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `${p.name} (${p.age} ans, T=${p.temperature}°C, SpO2=${p.spo2}%)`;
+        patSelect.appendChild(opt);
+      });
+
+      // Graph focus dropdown
+      const gf = document.getElementById("graph-focus");
+      APP_DATA.diseases.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d.name;
+        opt.textContent = `${d.label_fr} (${d.snomed_code || ""})`;
+        gf.appendChild(opt);
+      });
+
+      // SPARQL presets
+      const spSel = document.getElementById("sparql-presets");
+      APP_DATA.sparql_presets.forEach((q, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = q.title;
+        spSel.appendChild(opt);
+      });
+      selectSparqlPreset();
+      renderMetricsTab();
+      runDiagnosis();
+
+      // Deep-link tab support via ?tab=diag|graph|sparql|metrics
+      const urlTab = new URLSearchParams(window.location.search).get("tab");
+      if (urlTab) {
+        const targetId = "tab-" + urlTab;
+        const btnMap = { "tab-diag": 0, "tab-graph": 1, "tab-sparql": 2, "tab-metrics": 3 };
+        const btns = document.querySelectorAll("nav.tabs button");
+        if (targetId in btnMap && btns[btnMap[targetId]]) {
+          switchTab(targetId, btns[btnMap[targetId]]);
+          if (urlTab === "sparql") runSparql();
+        }
+      }
+    }
+
+    function loadPresetPatient() {
+      const idx = document.getElementById("preset-patient").value;
+      if (idx === "") return;
+      const p = APP_DATA.patients[Number(idx)];
+      document.getElementById("pat-name").value = p.name;
+      document.getElementById("pat-age").value = p.age;
+      document.getElementById("pat-temp").value = p.temperature;
+      document.getElementById("pat-spo2").value = p.spo2;
+      selectedSymptoms = new Set(p.symptoms);
+      selectedRisks = new Set(p.risk_factors);
+      document.querySelectorAll("#symptom-chips .chip").forEach(el => {
+        el.classList.toggle("selected", selectedSymptoms.has(el.dataset.name));
+      });
+      document.querySelectorAll("#risk-chips .chip").forEach(el => {
+        el.classList.toggle("selected", selectedRisks.has(el.dataset.name));
+      });
+      runDiagnosis();
+    }
+
+    async function runDiagnosis() {
+      const payload = {
+        patient_name: document.getElementById("pat-name").value,
+        age: Number(document.getElementById("pat-age").value) || null,
+        temperature: Number(document.getElementById("pat-temp").value) || null,
+        spo2: Number(document.getElementById("pat-spo2").value) || null,
+        symptoms: Array.from(selectedSymptoms),
+        risk_factors: Array.from(selectedRisks),
+      };
+      const res = await fetch("/api/diagnose", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      renderDiagnosis(data);
+    }
+
+    function renderDiagnosis(d) {
+      const box = document.getElementById("diag-results-card");
+      let html = `
+        <h2>Résultats du Raisonnement Clinique — ${d.patient_name}</h2>
+        <div class="triage-banner triage-${d.triage_level}">
+          <strong>Niveau de Triage : ${d.triage_level}</strong> — ${d.triage_reason}
+          <div style="margin-top:6px;">
+            ${d.inferred_triage_classes.map(c => `<span class="tag owl">OWL: ${c}</span>`).join("")}
+          </div>
+        </div>
+      `;
+
+      if (d.differential_diagnoses.length === 0) {
+        html += `<p>Aucune pathologie correspondante trouvée pour les symptômes sélectionnés.</p>`;
+      } else {
+        html += `<h3>Diagnostic Différentiel Classé</h3>`;
+        d.differential_diagnoses.forEach((diag, idx) => {
+          html += `
+            <div class="diag-item ${idx === 0 ? "top" : ""}">
+              <div class="diag-header">
+                <span class="diag-title">${idx + 1}. ${diag.label_fr}</span>
+                <span class="score-pill">${diag.confidence}%</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${diag.confidence}%"></div></div>
+              <div>
+                ${diag.snomed_code ? `<span class="tag snomed">SNOMED CT: ${diag.snomed_code}</span>` : ""}
+                ${diag.icd10_code ? `<span class="tag snomed">CIM-10: ${diag.icd10_code}</span>` : ""}
+                ${diag.inferred_types.map(t => `<span class="tag owl">${t}</span>`).join("")}
+              </div>
+              <div style="font-size:0.83rem; margin-top:6px;">
+                <strong>Symptômes concordants :</strong> ${diag.matched_symptoms_fr.join(", ")}<br/>
+                <strong>Organes atteints (via <code>partOf</code>) :</strong> ${diag.inferred_organs_fr.join(", ")}<br/>
+                ${diag.pathogens_fr.length ? `<strong>Agents pathogènes :</strong> ${diag.pathogens_fr.join(", ")}` : ""}
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      if (d.stewardship_note) {
+        html += `<div class="triage-banner triage-MODÉRÉ" style="margin-top:10px;"><strong>Alerte Bon Usage :</strong> ${d.stewardship_note}</div>`;
+      }
+
+      html += `<h3>Recommandations Thérapeutiques &amp; Sécurité Médicamenteuse</h3><div>`;
+      d.recommended_medications.forEach(m => {
+        html += `<span class="tag med">✓ ${m.label_fr} (SNOMED ${m.snomed_code || "N/A"})</span>`;
+      });
+      d.contraindicated_medications.forEach(m => {
+        html += `<span class="tag danger">✕ ${m.label_fr} — ${m.reason}</span>`;
+      });
+      html += `</div>`;
+
+      html += `<h3>Trace Explicable du Moteur d'Inférence</h3><ul class="trace-list">`;
+      d.reasoning_trace.forEach(line => {
+        html += `<li>${line}</li>`;
+      });
+      html += `</ul>`;
+
+      box.innerHTML = html;
+    }
+
+    function selectSparqlPreset() {
+      const idx = Number(document.getElementById("sparql-presets").value || 0);
+      const q = APP_DATA.sparql_presets[idx];
+      document.getElementById("sparql-desc").textContent = q.description;
+      document.getElementById("sparql-editor").value = q.query;
+    }
+
+    async function runSparql() {
+      const query = document.getElementById("sparql-editor").value;
+      const status = document.getElementById("sparql-status");
+      status.textContent = "Exécution...";
+      const t0 = performance.now();
+      const res = await fetch("/api/sparql", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query }),
+      });
+      const data = await res.json();
+      const dt = (performance.now() - t0).toFixed(1);
+      if (data.error) {
+        status.textContent = "Erreur SPARQL : " + data.error;
+        document.getElementById("sparql-output").innerHTML = "";
+        return;
+      }
+      status.textContent = `${data.count} résultat(s) en ${dt} ms`;
+      if (data.count === 0) {
+        document.getElementById("sparql-output").innerHTML = "<p>Aucun résultat.</p>";
+        return;
+      }
+      let html = `<table class="sparql-table"><thead><tr>${data.variables.map(v => `<th>?${v}</th>`).join("")}</tr></thead><tbody>`;
+      data.rows.forEach(r => {
+        html += `<tr>${data.variables.map(v => `<td>${r[v] ?? ""}</td>`).join("")}</tr>`;
+      });
+      html += `</tbody></table>`;
+      document.getElementById("sparql-output").innerHTML = html;
+    }
+
+    function renderMetricsTab() {
+      const m = APP_DATA.metrics;
+      const kpis = [
+        { val: m.total_triples, lbl: "Triplets RDF" },
+        { val: m.total_classes, lbl: "Classes OWL" },
+        { val: m.total_object_properties, lbl: "Object Properties" },
+        { val: m.total_individuals, lbl: "Individus (ABox)" },
+        { val: m.snomed_mapped_concepts, lbl: "Concepts SNOMED CT" },
+        { val: m.diseases_count, lbl: "Maladies Modélisées" },
+      ];
+      document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
+        <div class="kpi"><div class="val">${k.val}</div><div class="lbl">${k.lbl}</div></div>
+      `).join("");
+
+      let patHtml = `<table class="sparql-table"><thead><tr><th>Patient</th><th>Âge</th><th>Temp.</th><th>SpO2</th><th>Symptômes</th><th>Classes OWL Inférées</th></tr></thead><tbody>`;
+      APP_DATA.patients.forEach(p => {
+        patHtml += `<tr>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.age} ans</td>
+          <td>${p.temperature}°C</td>
+          <td>${p.spo2}%</td>
+          <td>${p.symptoms.join(", ")}</td>
+          <td>${p.inferred_triage_classes.map(c => `<span class="tag owl">${c}</span>`).join(" ")}</td>
+        </tr>`;
+      });
+      patHtml += `</tbody></table>`;
+      document.getElementById("cohort-table").innerHTML = patHtml;
+
+      let disHtml = `<table class="sparql-table"><thead><tr><th>Maladie</th><th>SNOMED CT</th><th>Organes directs</th><th>Organes inférés (partOf+)</th><th>Types OWL inférés</th></tr></thead><tbody>`;
+      APP_DATA.diseases.forEach(d => {
+        disHtml += `<tr>
+          <td><strong>${d.label_fr}</strong></td>
+          <td><span class="tag snomed">${d.snomed_code || "-"}</span></td>
+          <td>${d.direct_organs.join(", ")}</td>
+          <td>${d.inferred_organs.join(", ")}</td>
+          <td>${d.inferred_types.map(t => `<span class="tag owl">${t}</span>`).join(" ")}</td>
+        </tr>`;
+      });
+      disHtml += `</tbody></table>`;
+      document.getElementById("diseases-table").innerHTML = disHtml;
+    }
+
+    // Simple Force-Directed Canvas Knowledge Graph
+    const CAT_COLORS = {
+      Disease: "#ef4444",
+      Symptom: "#38bdf8",
+      Medication: "#10b981",
+      AnatomicalStructure: "#f59e0b",
+      Pathogen: "#a855f7",
+      RiskFactor: "#ec4899",
+    };
+
+    let kgAnim = null;
+    async function loadGraph() {
+      const focus = document.getElementById("graph-focus").value;
+      const res = await fetch("/api/graph" + (focus ? `?disease=${encodeURIComponent(focus)}` : ""));
+      const data = await res.json();
+      renderGraphCanvas(data.nodes, data.edges);
+    }
+
+    function renderGraphCanvas(nodes, edges) {
+      if (kgAnim) cancelAnimationFrame(kgAnim);
+      const canvas = document.getElementById("kg-canvas");
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      const ctx = canvas.getContext("2d");
+
+      const nodeMap = {};
+      nodes.forEach((n, i) => {
+        const angle = (i / nodes.length) * Math.PI * 2;
+        const r = Math.min(canvas.width, canvas.height) * 0.34;
+        n.x = canvas.width / 2 + Math.cos(angle) * r + (Math.random() - 0.5) * 30;
+        n.y = canvas.height / 2 + Math.sin(angle) * r + (Math.random() - 0.5) * 30;
+        n.vx = 0; n.vy = 0;
+        nodeMap[n.id] = n;
+      });
+
+      let dragNode = null;
+      canvas.onmousedown = e => {
+        const br = canvas.getBoundingClientRect();
+        const mx = e.clientX - br.left, my = e.clientY - br.top;
+        dragNode = nodes.find(n => Math.hypot(n.x - mx, n.y - my) < 16) || null;
+        if (dragNode) {
+          document.getElementById("graph-node-info").innerHTML =
+            `<strong>${dragNode.label}</strong> (${dragNode.id}) — Catégorie : <code>${dragNode.category}</code> | SNOMED CT : <code>${dragNode.snomed_code || "N/A"}</code>`;
+        }
+      };
+      canvas.onmousemove = e => {
+        if (!dragNode) return;
+        const br = canvas.getBoundingClientRect();
+        dragNode.x = e.clientX - br.left;
+        dragNode.y = e.clientY - br.top;
+      };
+      canvas.onmouseup = () => { dragNode = null; };
+
+      function tick() {
+        // Repulsion
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const a = nodes[i], b = nodes[j];
+            let dx = b.x - a.x, dy = b.y - a.y;
+            let dist = Math.hypot(dx, dy) || 1;
+            if (dist < 140) {
+              const f = (140 - dist) * 0.015;
+              const fx = (dx / dist) * f, fy = (dy / dist) * f;
+              a.vx -= fx; a.vy -= fy;
+              b.vx += fx; b.vy += fy;
+            }
+          }
+        }
+        // Attraction along edges
+        edges.forEach(e => {
+          const s = nodeMap[e.source], t = nodeMap[e.target];
+          if (!s || !t) return;
+          const dx = t.x - s.x, dy = t.y - s.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const f = (dist - 105) * 0.008;
+          const fx = (dx / dist) * f, fy = (dy / dist) * f;
+          s.vx += fx; s.vy += fy;
+          t.vx -= fx; t.vy -= fy;
+        });
+        // Center gravity & damping
+        nodes.forEach(n => {
+          if (n === dragNode) return;
+          n.vx += (canvas.width / 2 - n.x) * 0.002;
+          n.vy += (canvas.height / 2 - n.y) * 0.002;
+          n.vx *= 0.86; n.vy *= 0.86;
+          n.x = Math.max(30, Math.min(canvas.width - 30, n.x + n.vx));
+          n.y = Math.max(25, Math.min(canvas.height - 25, n.y + n.vy));
+        });
+
+        // Draw
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.lineWidth = 1;
+        edges.forEach(e => {
+          const s = nodeMap[e.source], t = nodeMap[e.target];
+          if (!s || !t) return;
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(t.x, t.y);
+          ctx.stroke();
+        });
+
+        nodes.forEach(n => {
+          const radius = n.category === "Disease" ? 13 : 9;
+          ctx.fillStyle = CAT_COLORS[n.category] || "#94a3b8";
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = "#e2e8f0";
+          ctx.font = n.category === "Disease" ? "bold 11px Segoe UI" : "10px Segoe UI";
+          ctx.fillText(n.label, n.x + radius + 4, n.y + 3);
+        });
+
+        kgAnim = requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

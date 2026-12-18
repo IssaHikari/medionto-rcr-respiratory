@@ -1,0 +1,122 @@
+[
+  {
+    "case_id": "CASE_01",
+    "patient_name": "Karim Benali",
+    "age": 68,
+    "temperature": 39.4,
+    "spo2": 91,
+    "symptoms": ["HighFever", "ProductiveCough", "Dyspnea", "ChestPain", "Chills"],
+    "risk_factors": ["ElderlyAge", "Smoking"],
+    "expected_disease": "CommunityAcquiredPneumonia",
+    "expected_triage": "URGENT",
+    "expected_blocked_med": null
+  },
+  {
+    "case_id": "CASE_02",
+    "patient_name": "Lina Mansouri",
+    "age": 9,
+    "temperature": 37.9,
+    "spo2": 99,
+    "symptoms": ["RunnyNose", "NasalCongestion", "Sneezing", "SoreThroat", "MildFever"],
+    "risk_factors": ["Childhood", "CrowdedEnvironments"],
+    "expected_disease": "AcuteNasopharyngitis",
+    "expected_triage": "MODÉRÉ",
+    "expected_blocked_med": null
+  },
+  {
+    "case_id": "CASE_03",
+    "patient_name": "Yanis Haddad",
+    "age": 14,
+    "temperature": 36.9,
+    "spo2": 94,
+    "symptoms": ["Wheezing", "Dyspnea", "DryCough"],
+    "risk_factors": ["AllergenExposure", "Childhood"],
+    "expected_disease": "BronchialAsthma",
+    "expected_triage": "URGENT",
+    "expected_blocked_med": null
+  },
+  {
+    "case_id": "CASE_04",
+    "patient_name": "Salma Khelifi",
+    "age": 34,
+    "temperature": 39.1,
+    "spo2": 97,
+    "symptoms": ["HighFever", "DryCough", "Anosmia", "Fatigue", "Myalgia"],
+    "risk_factors": ["CloseContactWithInfectedPerson"],
+    "expected_disease": "COVID19",
+    "expected_triage": "URGENT",
+    "expected_blocked_med": null
+  },
+  {
+    "case_id": "CASE_05",
+    "patient_name": "Omar Ziani",
+    "age": 71,
+    "temperature": 37.1,
+    "spo2": 90,
+    "symptoms": ["Dyspnea", "ProductiveCough", "Wheezing", "Fatigue"],
+    "risk_factors": ["Smoking", "ElderlyAge", "AirPollution"],
+    "expected_disease": "COPD",
+    "expected_triage": "URGENT",
+    "expected_blocked_med": null
+  },
+  {
+    "case_id": "CASE_06",
+    "patient_name": "Nadia Toumi",
+    "age": 27,
+    "temperature": 38.8,
+    "spo2": 98,
+    "symptoms": ["SoreThroat", "HighFever", "Headache", "Fatigue"],
+    "risk_factors": ["CloseContactWithInfectedPerson", "PenicillinAllergy"],
+    "expected_disease": "AcutePharyngitis",
+    "expected_triage": "URGENT",
+    "expected_blocked_med": "Amoxicillin"
+  },
+  {
+    "case_id": "CASE_07",
+    "patient_name": "Mehdi Brahimi",
+    "age": 41,
+    "temperature": 38.0,
+    "spo2": 98,
+    "symptoms": ["FacialPain", "NasalCongestion", "Headache", "MildFever", "RunnyNose"],
+    "risk_factors": ["CrowdedEnvironments", "PepticUlcerHistory"],
+    "expected_disease": "AcuteSinusitis",
+    "expected_triage": "MODÉRÉ",
+    "expected_blocked_med": "Ibuprofen"
+  },
+  {
+    "case_id": "CASE_08",
+    "patient_name": "Samira Boudiaf",
+    "age": 52,
+    "temperature": 38.1,
+    "spo2": 96,
+    "symptoms": ["ProductiveCough", "MildFever", "Fatigue", "Wheezing", "ChestPain"],
+    "risk_factors": ["Smoking", "AirPollution"],
+    "expected_disease": "AcuteBronchitis",
+    "expected_triage": "URGENT",
+    "expected_blocked_med": null
+  },
+  {
+    "case_id": "CASE_09",
+    "patient_name": "Rayan Cherif",
+    "age": 29,
+    "temperature": 39.2,
+    "spo2": 97,
+    "symptoms": ["HighFever", "Myalgia", "Chills", "DryCough", "Headache", "Fatigue"],
+    "risk_factors": ["CrowdedEnvironments", "CloseContactWithInfectedPerson"],
+    "expected_disease": "ViralInfluenza",
+    "expected_triage": "URGENT",
+    "expected_blocked_med": null
+  },
+  {
+    "case_id": "CASE_10",
+    "patient_name": "Ines Merabet",
+    "age": 22,
+    "temperature": 36.7,
+    "spo2": 99,
+    "symptoms": ["Sneezing", "RunnyNose", "NasalCongestion"],
+    "risk_factors": ["AllergenExposure"],
+    "expected_disease": "AllergicRhinitis",
+    "expected_triage": "MODÉRÉ",
+    "expected_blocked_med": null
+  }
+]
