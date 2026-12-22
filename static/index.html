@@ -4,393 +4,1053 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MediOnto RCR — Aide au Diagnostic Respiratoire (SNOMED CT)</title>
+  <script src="/static/vendor/gsap.min.js"></script>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #eef3f7;
       --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --border: #e2e8f0;
+      --surface-soft: #f6f9fc;
+      --border: #e1e8f0;
+      --border-soft: rgba(15, 23, 42, 0.06);
       --text: #0f172a;
-      --muted: #475569;
-      --primary: #0f766e;
-      --primary-light: #ccfbf1;
-      --primary-dark: #115e59;
-      --accent: #0284c7;
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
-      --warn: #d97706;
-      --warn-bg: #fffbeb;
-      --ok: #16a34a;
-      --ok-bg: #f0fdf4;
-      --radius: 12px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --text-secondary: #475569;
+      --muted: #64748b;
+
+      --teal: #0f766e;
+      --teal-dark: #115e59;
+      --teal-bright: #14b8a6;
+      --mint-bg: #e7f8f3;
+      --mint-border: #bfeadf;
+      --mint-text: #0f766e;
+
+      --coral-bg: #fff0f0;
+      --coral-border: #fbd0d0;
+      --coral: #dc2626;
+      --coral-text: #b91c1c;
+
+      --amber-bg: #fff6e5;
+      --amber-border: #fde2b3;
+      --amber: #d97706;
+      --amber-text: #92400e;
+
+      --lavender-bg: #f1efff;
+      --lavender-border: #d8d2fb;
+      --lavender: #6d28d9;
+      --lavender-text: #4c1d95;
+
+      --sky-bg: #eaf5ff;
+      --sky-border: #c4e1fb;
+      --sky: #0284c7;
+      --sky-text: #0369a1;
+
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-card: 0 8px 26px rgba(15, 23, 42, 0.045), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-header: 0 6px 24px rgba(15, 23, 42, 0.055), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --font-sans: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, ui-monospace, monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 15px; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(20, 184, 166, 0.06), transparent 36%),
+        radial-gradient(circle at 88% 4%, rgba(99, 102, 241, 0.06), transparent 36%),
+        var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      padding: 16px 20px 44px;
     }
 
-    header {
-      background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
-      color: #fff;
-      padding: 18px 28px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+
+    .shell {
+      max-width: 1400px;
+      margin: 0 auto;
     }
-    .brand h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
-    .brand p { font-size: 0.84rem; color: #cbd5e1; }
-    .header-badges { display: flex; gap: 8px; flex-wrap: wrap; }
-    .hbadge {
-      background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.22);
-      padding: 4px 10px;
+
+    /* Floating White Pill Header */
+    header.topbar {
+      position: sticky;
+      top: 12px;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
       border-radius: 999px;
-      font-size: 0.78rem;
+      box-shadow: var(--shadow-header);
+      padding: 9px 18px 9px 12px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-left: 2px;
+      flex-shrink: 0;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
+    }
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
       font-weight: 600;
     }
 
+    /* Pill Tabs with GSAP Sliding Teal Pill */
     nav.tabs {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0 28px;
-      display: flex;
-      gap: 6px;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 999px;
+      gap: 2px;
       overflow-x: auto;
+      max-width: 100%;
+    }
+    .tab-indicator {
+      position: absolute;
+      top: 4px;
+      left: 0;
+      height: calc(100% - 8px);
+      background: var(--teal);
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
     }
     nav.tabs button {
-      background: none;
+      position: relative;
+      z-index: 1;
+      background: transparent;
       border: none;
-      border-bottom: 3px solid transparent;
-      padding: 13px 18px;
-      font-size: 0.92rem;
+      padding: 7px 17px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.85rem;
       font-weight: 600;
-      color: var(--muted);
+      color: var(--text-secondary);
       cursor: pointer;
-      transition: all 0.15s ease;
+      white-space: nowrap;
+      transition: color 0.18s ease;
     }
-    nav.tabs button:hover { color: var(--primary); }
-    nav.tabs button.active {
-      color: var(--primary);
-      border-bottom-color: var(--primary);
+    nav.tabs button:hover { color: var(--text); }
+    nav.tabs button.active { color: #ffffff; }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .stat-pill.lavender { background: var(--lavender-bg); color: var(--lavender-text); }
+    .stat-pill.mint { background: var(--mint-bg); color: var(--mint-text); }
+    .stat-pill.sky { background: var(--sky-bg); color: var(--sky-text); }
+
+    @media (max-width: 900px) {
+      body { padding: 12px 12px 36px; }
+      header.topbar { border-radius: 22px; padding: 12px; }
     }
 
-    main { max-width: 1380px; margin: 22px auto; padding: 0 22px 40px; }
+    /* Tabs */
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    .grid-2 {
+    /* Bento Cards */
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .bento-card.mint { background: var(--mint-bg); border-color: var(--mint-border); }
+    .bento-card.coral { background: var(--coral-bg); border-color: var(--coral-border); }
+    .bento-card.amber { background: var(--amber-bg); border-color: var(--amber-border); }
+    .bento-card.lavender { background: var(--lavender-bg); border-color: var(--lavender-border); }
+    .bento-card.sky { background: var(--sky-bg); border-color: var(--sky-border); }
+
+    /* Diagnostic Bento Layout */
+    .diag-layout {
       display: grid;
-      grid-template-columns: 420px 1fr;
-      gap: 20px;
+      grid-template-columns: 350px minmax(0, 1fr);
+      gap: 16px;
       align-items: start;
     }
-    @media (max-width: 980px) {
-      .grid-2 { grid-template-columns: 1fr; }
+    @media (max-width: 1080px) {
+      .diag-layout { grid-template-columns: 1fr; }
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
-    }
-    .card h2 {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-      color: var(--text);
+    /* Left Patient Card */
+    .card-kicker {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 14px;
     }
-    .card h3 { font-size: 0.92rem; font-weight: 700; margin: 14px 0 8px; color: var(--muted); }
+    .card-kicker svg { color: var(--teal); flex-shrink: 0; }
+
+    .patient-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+    }
+    .avatar-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+    .patient-profile-info { min-width: 0; flex: 1; }
+    .patient-profile-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .patient-profile-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
 
     label.field-label {
       display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.73rem;
+      font-weight: 700;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
-    input[type="text"], input[type="number"], select, textarea {
+    input[type="text"], select, textarea {
       width: 100%;
-      padding: 8px 10px;
+      padding: 8px 12px;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.88rem;
-      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.84rem;
+      background: var(--surface-soft);
       color: var(--text);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
     }
-    .vitals-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 10px;
+    input[type="text"]:focus, select:focus, textarea:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
     }
 
+    /* Pastel Vital Tiles */
+    .vitals-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+    .vital-tile {
+      position: relative;
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+      border: 1px solid transparent;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .vital-tile.sky { background: var(--sky-bg); border-color: var(--sky-border); color: var(--sky-text); }
+    .vital-tile.amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-text); }
+    .vital-tile.coral { background: var(--coral-bg); border-color: var(--coral-border); color: var(--coral-text); }
+    .vital-tile.mint { background: var(--mint-bg); border-color: var(--mint-border); color: var(--mint-text); }
+    .vital-tile input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-family: inherit;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+      padding: 0;
+    }
+    .vital-tile input:focus { outline: none; }
+    .vital-tile-lbl {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-top: 1px;
+    }
+    .pulse-dot {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--coral);
+    }
+
+    /* Section Headers */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 0 7px;
+    }
+    .sec-label {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .sec-count {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Bubbly Chips */
     .chip-group {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      max-height: 195px;
+      max-height: 190px;
       overflow-y: auto;
-      padding: 4px 0;
+      padding: 2px 0;
     }
     .chip {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--surface-alt);
-      font-size: 0.79rem;
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
       cursor: pointer;
       user-select: none;
-      transition: all 0.12s ease;
+      transition: all 0.14s ease;
     }
-    .chip:hover { border-color: var(--primary); }
+    .chip:hover { border-color: #94a3b8; color: var(--text); }
     .chip.selected {
-      background: var(--primary-light);
-      border-color: var(--primary);
-      color: var(--primary-dark);
-      font-weight: 600;
+      background: var(--mint-bg);
+      border-color: var(--teal);
+      color: var(--teal-dark);
     }
     .chip.risk.selected {
-      background: #fef3c7;
-      border-color: #d97706;
-      color: #92400e;
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: var(--amber-text);
     }
 
+    /* Pill CTA Button */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 10px 16px;
+      gap: 8px;
+      padding: 11px 18px;
       border: none;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .btn-primary { background: var(--primary); color: #fff; width: 100%; margin-top: 14px; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-secondary { background: #e2e8f0; color: var(--text); width: auto; }
-    .btn-secondary:hover { background: #cbd5e1; }
-
-    .triage-banner {
-      padding: 14px 16px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-      border-left: 5px solid;
-    }
-    .triage-URGENT { background: var(--danger-bg); border-color: var(--danger); color: #991b1b; }
-    .triage-MODÉRÉ { background: var(--warn-bg); border-color: var(--warn); color: #92400e; }
-    .triage-FAIBLE { background: var(--ok-bg); border-color: var(--ok); color: #166534; }
-
-    .diag-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
-      background: var(--surface-alt);
-    }
-    .diag-item.top {
-      background: #f0fdfa;
-      border-color: var(--primary);
-    }
-    .diag-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .diag-title { font-weight: 700; font-size: 1rem; }
-    .score-pill {
-      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-family: inherit;
+      font-size: 0.88rem;
       font-weight: 700;
-      background: var(--primary);
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--teal);
       color: #fff;
+      width: 100%;
+      margin-top: 16px;
+      box-shadow: 0 6px 18px rgba(15, 118, 110, 0.24);
     }
-    .progress-bar {
-      height: 7px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 8px 0;
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-auto { width: auto; margin-top: 0; padding: 9px 18px; }
+
+    /* Right Bento Column */
+    .right-bento {
+      display: grid;
+      gap: 16px;
     }
-    .progress-fill { height: 100%; background: var(--primary); }
+    .top-trio {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 780px) {
+      .top-trio { grid-template-columns: 1fr; }
+    }
+    .mini-bento {
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .mini-bento.coral { background: var(--coral-bg); border-color: var(--coral-border); }
+    .mini-bento.amber { background: var(--amber-bg); border-color: var(--amber-border); }
+    .mini-bento.mint { background: var(--mint-bg); border-color: var(--mint-border); }
+    .mini-bento.lavender { background: var(--lavender-bg); border-color: var(--lavender-border); }
+    .mini-bento.sky { background: var(--sky-bg); border-color: var(--sky-border); }
+    .mini-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.65);
+      margin-bottom: 2px;
+    }
+    .mini-bento.coral .mini-icon, .mini-bento.coral .mini-title { color: var(--coral-text); }
+    .mini-bento.amber .mini-icon, .mini-bento.amber .mini-title { color: var(--amber-text); }
+    .mini-bento.mint .mini-icon, .mini-bento.mint .mini-title { color: var(--teal-dark); }
+    .mini-bento.lavender .mini-icon, .mini-bento.lavender .mini-title { color: var(--lavender-text); }
+    .mini-bento.sky .mini-icon, .mini-bento.sky .mini-title { color: var(--sky-text); }
+    .mini-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .mini-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* Hero Diagnosis Bento Card + Donut */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 176px;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .hero-card { grid-template-columns: 1fr; }
+      .donut-wrap { margin: 0 auto; }
+    }
+    .hero-header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      margin-right: 4px;
+    }
 
     .tag {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      margin: 2px 4px 2px 0;
-      background: #e2e8f0;
-      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
     }
-    .tag.snomed { background: #e0f2fe; color: #0369a1; }
-    .tag.owl { background: #ede9fe; color: #6d28d9; }
-    .tag.med { background: #dcfce7; color: #15803d; }
-    .tag.danger { background: #fee2e2; color: #b91c1c; }
+    .tag.mono { font-family: var(--font-mono); font-size: 0.7rem; }
+    .tag.teal { background: var(--teal); color: #fff; }
+    .tag.mint { background: var(--mint-bg); color: var(--teal-dark); }
+    .tag.slate { background: #eef2f6; color: var(--text-secondary); }
+    .tag.lavender { background: var(--lavender-bg); color: var(--lavender-text); }
+    .tag.sky { background: var(--sky-bg); color: var(--sky-text); }
+    .tag.coral { background: var(--coral-bg); color: var(--coral-text); }
+    .tag.amber { background: var(--amber-bg); color: var(--amber-text); }
 
-    .trace-list { list-style: none; padding-left: 0; }
-    .trace-list li {
-      padding: 7px 10px;
-      margin-bottom: 6px;
-      background: #f8fafc;
-      border-left: 3px solid var(--accent);
-      font-size: 0.84rem;
-      border-radius: 4px;
+    /* Organ Propagation Breadcrumb */
+    .organ-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
     }
-
-    /* Knowledge Graph Canvas */
-    #graph-container {
-      position: relative;
-      height: 600px;
-      border: 1px solid var(--border);
+    .organ-node {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
       border-radius: 10px;
-      background: #0f172a;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .organ-node.inferred {
+      background: var(--sky-bg);
+      border-color: var(--sky-border);
+      color: var(--sky-text);
+    }
+    .organ-arrow {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .hero-meta-line {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    .hero-meta-line strong { color: var(--text); font-weight: 700; }
+
+    .guideline-box {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+      margin: 10px 0 12px;
+    }
+    .guideline-box strong { color: var(--teal-dark); }
+
+    .stewardship-box {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      font-size: 0.79rem;
+      color: var(--amber-text);
+      margin: 8px 0 12px;
+    }
+    .stewardship-box code {
+      background: rgba(255,255,255,0.65);
+      padding: 0 5px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    /* Inline Differential Ranking */
+    .diff-title-lbl {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 12px 0 8px;
+    }
+    .diff-rows { display: grid; gap: 8px; }
+    .diff-row {
+      display: grid;
+      grid-template-columns: 26px minmax(110px, 190px) 1fr 56px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+    }
+    .diff-rank {
+      font-weight: 800;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .diff-name {
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .diff-bar-track {
+      height: 7px;
+      background: #edf2f7;
+      border-radius: 999px;
       overflow: hidden;
     }
-    canvas#kg-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    .diff-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0f766e 0%, #2dd4bf 100%);
+      border-radius: 999px;
+      transform-origin: left center;
+    }
+    .diff-pct {
+      text-align: right;
+      font-weight: 700;
+      color: var(--teal-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Radial Donut Chart */
+    .donut-wrap {
+      position: relative;
+      width: 168px;
+      height: 168px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .donut-svg {
+      width: 168px;
+      height: 168px;
+      transform: rotate(-90deg);
+    }
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+    .donut-value {
+      font-size: 1.72rem;
+      font-weight: 800;
+      color: var(--teal-dark);
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .donut-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Bottom Split Row */
+    .bottom-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 14px;
+    }
+    @media (max-width: 820px) {
+      .bottom-pair { grid-template-columns: 1fr; }
+    }
+
+    .med-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .med-pill {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 13px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid var(--mint-border);
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.06);
+      font-size: 0.8rem;
+      max-width: 100%;
+    }
+    .med-pill-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .med-pill-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .med-pill.blocked {
+      background: var(--coral-bg);
+      border-color: var(--coral-border);
+    }
+    .med-pill.blocked .med-pill-top { color: var(--coral-text); }
+    .med-pill.blocked .med-pill-sub { color: var(--coral-text); opacity: 0.9; }
+
+    /* Trace d'inférence with Colored Dots */
+    .trace-list {
+      list-style: none;
+      display: grid;
+      gap: 7px;
+    }
+    .trace-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.42;
+    }
+    .trace-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+    .trace-list code {
+      background: #f1f5f9;
+      color: var(--text);
+      padding: 0 5px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+    .assertions-row {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .assertions-row strong { color: var(--text); }
+
+    /* Toggle button for Trace */
+    .trace-toggle {
+      margin-left: auto;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .trace-toggle:hover { color: var(--teal); border-color: var(--teal); }
+
+    /* Knowledge Graph (Soft Bento Light Canvas) */
+    .graph-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
     .graph-legend {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 10px;
-      font-size: 0.82rem;
+      margin-bottom: 12px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
     }
-    .legend-dot {
-      display: inline-block;
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      margin-right: 4px;
-      vertical-align: middle;
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .legend-line { width: 16px; border-top: 2px dashed var(--teal); display: inline-block; }
+    #graph-container {
+      position: relative;
+      height: 580px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background-color: #f8fbfe;
+      background-image: radial-gradient(#d8e2ec 1.1px, transparent 1.1px);
+      background-size: 22px 22px;
+      overflow: hidden;
+    }
+    canvas#kg-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    .graph-inspector {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
     }
 
-    /* SPARQL Table */
+    /* SPARQL & Tables */
+    .sparql-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin: 8px 0 10px;
+    }
+    .sparql-desc code {
+      background: var(--lavender-bg);
+      color: var(--lavender-text);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+    textarea#sparql-editor {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      background: #f6f9fc;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+    .sparql-actions {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    #sparql-status {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-top: 12px;
+      background: var(--surface);
+    }
     table.sparql-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.84rem;
-      margin-top: 10px;
+      font-size: 0.82rem;
     }
     table.sparql-table th, table.sparql-table td {
-      border: 1px solid var(--border);
-      padding: 8px 10px;
+      padding: 10px 13px;
       text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
     }
+    table.sparql-table tr:last-child td { border-bottom: none; }
     table.sparql-table th {
-      background: #f1f5f9;
+      background: #f3f7fb;
       font-weight: 700;
-      color: var(--text);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
       white-space: nowrap;
     }
-    table.sparql-table tr:nth-child(even) td { background: #f8fafc; }
+    table.sparql-table tbody tr:hover td { background: #f8fbfa; }
 
+    /* Bento KPI Grid */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     .kpi {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid transparent;
     }
-    .kpi .val { font-size: 1.75rem; font-weight: 800; color: var(--primary); }
-    .kpi .lbl { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .kpi.mint { background: var(--mint-bg); border-color: var(--mint-border); color: var(--teal-dark); }
+    .kpi.lavender { background: var(--lavender-bg); border-color: var(--lavender-border); color: var(--lavender-text); }
+    .kpi.sky { background: var(--sky-bg); border-color: var(--sky-border); color: var(--sky-text); }
+    .kpi.amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-text); }
+    .kpi.coral { background: var(--coral-bg); border-color: var(--coral-border); color: var(--coral-text); }
+    .kpi.white { background: var(--surface); border-color: var(--border); color: var(--teal-dark); }
+    .kpi .val {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .kpi .lbl {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-top: 5px;
+    }
+
+    .stack-gap { display: grid; gap: 16px; }
+    .guideline-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 3px;
+      max-width: 340px;
+    }
+    .empty-state { color: var(--muted); font-size: 0.88rem; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <h1>MediOnto RCR — Système Hospitalier d'Aide au Diagnostic</h1>
-      <p>Ontologie Médicale OWL 2 DL des Maladies Respiratoires (inspirée de SNOMED CT) &amp; Raisonnement Sémantique</p>
-    </div>
-    <div class="header-badges" id="header-badges">
-      <span class="hbadge">OWL 2 DL</span>
-      <span class="hbadge">SNOMED CT</span>
-      <span class="hbadge">SPARQL 1.1</span>
-    </div>
-  </header>
+  <div class="shell">
+    <!-- Floating White Pill Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5V3z"/>
+            <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>
+        <div>
+          <div class="brand-title">MediOnto RCR</div>
+          <div class="brand-sub">Ontologie Respiratoire · SNOMED CT</div>
+        </div>
+      </div>
 
-  <nav class="tabs">
-    <button class="active" onclick="switchTab('tab-diag', this)">1. Diagnostic &amp; Triage Patient</button>
-    <button onclick="switchTab('tab-graph', this)">2. Explorateur de Graphe Ontologique</button>
-    <button onclick="switchTab('tab-sparql', this)">3. Console SPARQL</button>
-    <button onclick="switchTab('tab-metrics', this)">4. Métriques &amp; Cohorte Hospitalière</button>
-  </nav>
+      <nav class="tabs" id="main-tabs" role="tablist">
+        <span class="tab-indicator" id="tab-indicator" aria-hidden="true"></span>
+        <button class="active" data-tab="tab-diag" onclick="switchTab('tab-diag', this)">Diagnostic</button>
+        <button data-tab="tab-graph" onclick="switchTab('tab-graph', this)">Graphe</button>
+        <button data-tab="tab-sparql" onclick="switchTab('tab-sparql', this)">SPARQL</button>
+        <button data-tab="tab-metrics" onclick="switchTab('tab-metrics', this)">Cohorte</button>
+      </nav>
 
-  <main>
-    <!-- TAB 1: DIAGNOSTIC -->
+      <div class="header-meta" id="header-badges">
+        <span class="stat-pill lavender">OWL 2 DL</span>
+        <span class="stat-pill mint">RDF</span>
+        <span class="stat-pill sky">SNOMED CT</span>
+      </div>
+    </header>
+
+    <!-- TAB 1: DIAGNOSTIC BENTO -->
     <section id="tab-diag" class="tab-panel active">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Dossier Clinique d'Entrée</h2>
-          <label class="field-label">Charger un cas hospitalier pré-enregistré (ABox OWL) :</label>
-          <select id="preset-patient" onchange="loadPresetPatient()">
-            <option value="">-- Saisie manuelle --</option>
-          </select>
-
-          <div style="margin-top: 10px;">
-            <label class="field-label">Nom / Identifiant du patient :</label>
-            <input type="text" id="pat-name" value="Patient Consultation" />
+      <div class="diag-layout">
+        <!-- Left Tall Bento Card -->
+        <aside class="bento-card anim-in" id="patient-card">
+          <div class="card-kicker">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="8" height="4" x="8" y="2" rx="1"/>
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+              <path d="M12 11v6M9 14h6"/>
+            </svg>
+            <span>Dossier Clinique</span>
           </div>
 
-          <div class="vitals-row">
-            <div>
-              <label class="field-label">Âge (ans)</label>
+          <div class="patient-profile">
+            <div class="avatar-circle" id="pat-avatar">PC</div>
+            <div class="patient-profile-info">
+              <div class="patient-profile-name" id="pat-display-name">Patient Consultation</div>
+              <div class="patient-profile-sub">Dossier actif · Admission respiratoire</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 9px;">
+            <label class="field-label" for="preset-patient">Charger un patient hospitalier (ABox OWL)</label>
+            <select id="preset-patient" onchange="loadPresetPatient()">
+              <option value="">— Saisie manuelle —</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="pat-name">Nom / Identifiant</label>
+            <input type="text" id="pat-name" value="Patient Consultation" oninput="syncPatientBadge()" />
+          </div>
+
+          <div class="vitals-grid">
+            <div class="vital-tile sky">
               <input type="number" id="pat-age" value="45" min="0" max="120" />
+              <span class="vital-tile-lbl">ans</span>
             </div>
-            <div>
-              <label class="field-label">Température (°C)</label>
+            <div class="vital-tile amber">
               <input type="number" id="pat-temp" value="38.9" step="0.1" min="34" max="43" />
+              <span class="vital-tile-lbl">°C</span>
             </div>
-            <div>
-              <label class="field-label">SpO2 (%)</label>
-              <input type="number" id="pat-spo2" value="95" min="60" max="100" />
+            <div class="vital-tile coral" id="spo2-tile">
+              <span class="pulse-dot" id="spo2-dot" style="display:none;"></span>
+              <input type="number" id="pat-spo2" value="95" min="60" max="100" oninput="syncSpo2Tile()" />
+              <span class="vital-tile-lbl">% SpO₂</span>
             </div>
           </div>
 
-          <h3>Symptômes observés (SNOMED Findings)</h3>
+          <div class="sec-head">
+            <span class="sec-label">Symptômes</span>
+            <span class="sec-count" id="symptom-count">0</span>
+          </div>
           <div class="chip-group" id="symptom-chips"></div>
 
-          <h3>Facteurs de risque &amp; Allergies</h3>
+          <div class="sec-head">
+            <span class="sec-label">Facteurs de risque</span>
+            <span class="sec-count" id="risk-count">0</span>
+          </div>
           <div class="chip-group" id="risk-chips"></div>
 
-          <button class="btn btn-primary" onclick="runDiagnosis()">Lancer le Raisonnement Diagnostique</button>
-        </div>
+          <button class="btn btn-primary" onclick="runDiagnosis()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
+            </svg>
+            <span>Diagnostic IA &amp; OWL</span>
+          </button>
+        </aside>
 
-        <div>
-          <div class="card" id="diag-results-card">
-            <h2>Résultats du Raisonnement Clinique</h2>
-            <p style="color: var(--muted); font-size: 0.9rem;">
-              Sélectionnez des symptômes ou un patient hospitalier à gauche puis cliquez sur <strong>Lancer le Raisonnement Diagnostique</strong>.
-            </p>
+        <!-- Right Bento Area -->
+        <div class="right-bento" id="diag-results">
+          <div class="bento-card anim-in">
+            <p class="empty-state">Sélectionnez des symptômes ou un patient à gauche puis lancez le raisonnement.</p>
           </div>
         </div>
       </div>
@@ -398,88 +1058,182 @@
 
     <!-- TAB 2: KNOWLEDGE GRAPH -->
     <section id="tab-graph" class="tab-panel">
-      <div class="card">
-        <h2>
-          <span>Graphe Sémantique de l'Ontologie (Maladies, Symptômes, Organes, Médicaments, Pathogènes)</span>
-          <select id="graph-focus" style="width: 280px;" onchange="loadGraph()">
+      <div class="bento-card anim-in">
+        <div class="graph-toolbar">
+          <div>
+            <h2 class="card-kicker" style="margin-bottom: 2px;">Explorateur de Graphe Ontologique</h2>
+            <p class="mini-sub">Maladies, symptômes, organes (méréologie partOf), médicaments, pathogènes et facteurs de risque</p>
+          </div>
+          <select id="graph-focus" style="width: 300px;" onchange="loadGraph()">
             <option value="">Toutes les pathologies (Graphe complet)</option>
           </select>
-        </h2>
+        </div>
         <div class="graph-legend">
-          <span><span class="legend-dot" style="background:#ef4444"></span>Maladie</span>
-          <span><span class="legend-dot" style="background:#38bdf8"></span>Symptôme</span>
-          <span><span class="legend-dot" style="background:#10b981"></span>Médicament</span>
-          <span><span class="legend-dot" style="background:#f59e0b"></span>Organe (Anatomie)</span>
-          <span><span class="legend-dot" style="background:#a855f7"></span>Pathogène</span>
-          <span><span class="legend-dot" style="background:#ec4899"></span>Facteur de risque</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#dc2626"></span>Maladie</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#0284c7"></span>Symptôme</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#0f766e"></span>Médicament</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#d97706"></span>Organe</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#7c3aed"></span>Pathogène</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#db2777"></span>Facteur de risque</span>
+          <span class="legend-item"><span class="legend-line"></span>treatsSymptom</span>
         </div>
         <div id="graph-container">
           <canvas id="kg-canvas"></canvas>
         </div>
-        <div id="graph-node-info" style="margin-top: 10px; font-size: 0.88rem; color: var(--muted);">
-          Cliquez ou survolez un nœud du graphe pour inspecter son IRI, son libellé et son code SNOMED CT.
+        <div id="graph-node-info" class="graph-inspector">
+          Cliquez ou déplacez un nœud du graphe pour inspecter son libellé, sa catégorie et son code SNOMED CT.
         </div>
       </div>
     </section>
 
     <!-- TAB 3: SPARQL -->
     <section id="tab-sparql" class="tab-panel">
-      <div class="card">
-        <h2>Console d'Interrogation SPARQL 1.1</h2>
-        <label class="field-label">Requêtes prédéfinies du projet hospitalier :</label>
-        <select id="sparql-presets" onchange="selectSparqlPreset()" style="margin-bottom: 10px;"></select>
-        <p id="sparql-desc" style="font-size: 0.84rem; color: var(--muted); margin-bottom: 8px;"></p>
-        <textarea id="sparql-editor" rows="9" style="font-family: Consolas, monospace; font-size: 0.84rem;"></textarea>
-        <div style="margin-top: 10px; display: flex; gap: 10px; align-items: center;">
-          <button class="btn btn-primary" style="width: auto; margin-top: 0;" onclick="runSparql()">Exécuter la requête SPARQL</button>
-          <span id="sparql-status" style="font-size: 0.85rem; color: var(--muted);"></span>
+      <div class="bento-card anim-in">
+        <h2 class="card-kicker" style="margin-bottom: 4px;">Console d'Interrogation SPARQL 1.1</h2>
+        <p class="mini-sub" style="margin-bottom: 14px;">Exécutez les 11 requêtes hospitalières prédéfinies ou rédigez vos propres requêtes sur le graphe RDF</p>
+        <label class="field-label" for="sparql-presets">Requêtes prédéfinies du projet hospitalier</label>
+        <select id="sparql-presets" onchange="selectSparqlPreset()"></select>
+        <p id="sparql-desc" class="sparql-desc"></p>
+        <textarea id="sparql-editor" rows="9" spellcheck="false"></textarea>
+        <div class="sparql-actions">
+          <button class="btn btn-primary btn-auto" onclick="runSparql()">Exécuter la requête SPARQL</button>
+          <span id="sparql-status"></span>
         </div>
-        <div id="sparql-output" style="overflow-x: auto; margin-top: 12px;"></div>
+        <div id="sparql-output"></div>
       </div>
     </section>
 
-    <!-- TAB 4: METRICS & PATIENTS -->
+    <!-- TAB 4: METRICS & COHORT -->
     <section id="tab-metrics" class="tab-panel">
       <div class="kpi-grid" id="kpi-grid"></div>
-      <div class="card">
-        <h2>Cohorte Hospitalière Modélisée (Instances ABox &amp; Triage OWL Automatique)</h2>
-        <div id="cohort-table"></div>
-      </div>
-      <div class="card">
-        <h2>Raisonnement Méréologique (Propagation `affects o partOf -&gt; affects`)</h2>
-        <div id="diseases-table"></div>
+      <div class="stack-gap">
+        <div class="bento-card anim-in">
+          <h2 class="card-kicker" style="margin-bottom: 4px;">Cohorte Hospitalière Modélisée (Instances ABox)</h2>
+          <p class="mini-sub">Patients enregistrés avec gravité, diagnostic posé (diagnosedWith), prescriptions et triage OWL automatique</p>
+          <div id="cohort-table"></div>
+        </div>
+        <div class="bento-card anim-in">
+          <h2 class="card-kicker" style="margin-bottom: 4px;">Pathologies &amp; Raisonnement Méréologique (affects o partOf → affects)</h2>
+          <p class="mini-sub">Métadonnées cliniques (owl:hasValue &amp; clinicalGuideline), organes propagés et classes OWL inférées</p>
+          <div id="diseases-table"></div>
+        </div>
       </div>
     </section>
-  </main>
+  </div>
 
   <script>
+    const HAS_GSAP = typeof window.gsap !== "undefined";
+    const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const USE_ANIM = HAS_GSAP && !REDUCED_MOTION;
+
     let APP_DATA = null;
     let selectedSymptoms = new Set(["HighFever", "ProductiveCough", "Dyspnea", "ChestPain"]);
     let selectedRisks = new Set(["Smoking"]);
+    let traceOpen = true;
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatInlineCode(str) {
+      return escapeHtml(str).replace(/`([^`]+)`/g, "<code>$1</code>");
+    }
+
+    function getInitials(name) {
+      const parts = String(name || "PC").trim().split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return (parts[0] || "PC").slice(0, 2).toUpperCase();
+    }
+
+    function syncPatientBadge() {
+      const name = document.getElementById("pat-name").value.trim() || "Patient Consultation";
+      document.getElementById("pat-display-name").textContent = name;
+      document.getElementById("pat-avatar").textContent = getInitials(name);
+    }
+
+    function syncSpo2Tile() {
+      const val = Number(document.getElementById("pat-spo2").value);
+      const tile = document.getElementById("spo2-tile");
+      const dot = document.getElementById("spo2-dot");
+      const urgent = Number.isFinite(val) && val <= 93;
+      tile.className = "vital-tile " + (urgent ? "coral" : "mint");
+      dot.style.display = urgent ? "block" : "none";
+      if (urgent && USE_ANIM) {
+        gsap.killTweensOf(dot);
+        gsap.fromTo(dot, { scale: 1, opacity: 1 }, { scale: 1.5, opacity: 0.45, duration: 0.9, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      } else if (HAS_GSAP) {
+        gsap.killTweensOf(dot);
+      }
+    }
+
+    function updateCounts() {
+      document.getElementById("symptom-count").textContent = selectedSymptoms.size;
+      document.getElementById("risk-count").textContent = selectedRisks.size;
+    }
+
+    function moveTabIndicator(btn, immediate = false) {
+      const ind = document.getElementById("tab-indicator");
+      const nav = document.getElementById("main-tabs");
+      if (!btn || !ind || !nav) return;
+      const x = btn.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+      const width = btn.getBoundingClientRect().width;
+      if (immediate || !USE_ANIM) {
+        if (HAS_GSAP) gsap.set(ind, { x, width, opacity: 1 });
+        else { ind.style.transform = `translateX(${x}px)`; ind.style.width = `${width}px`; ind.style.opacity = "1"; }
+        return;
+      }
+      gsap.to(ind, { x, width, opacity: 1, duration: 0.34, ease: "power3.out" });
+    }
 
     function switchTab(id, btn) {
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
       document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
+      const panel = document.getElementById(id);
+      panel.classList.add("active");
       btn.classList.add("active");
-      if (id === "tab-graph") {
-        setTimeout(() => loadGraph(), 50);
+      moveTabIndicator(btn);
+
+      if (USE_ANIM) {
+        gsap.fromTo(
+          panel.querySelectorAll(".anim-in, .kpi"),
+          { opacity: 0, y: 14, scale: 0.985 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.4, stagger: 0.045, ease: "power2.out", clearProps: "transform" }
+        );
       }
+      if (id === "tab-metrics") animateKpis();
+      if (id === "tab-graph") setTimeout(() => loadGraph(), 60);
+    }
+
+    function animateKpis() {
+      if (!USE_ANIM) return;
+      document.querySelectorAll("#kpi-grid .val").forEach(el => {
+        const target = Number(el.dataset.target || 0);
+        const obj = { v: 0 };
+        gsap.to(obj, {
+          v: target,
+          duration: 0.65,
+          ease: "power2.out",
+          onUpdate: () => { el.textContent = Math.round(obj.v).toString(); },
+        });
+      });
     }
 
     async function initApp() {
       const res = await fetch("/api/bootstrap");
       APP_DATA = await res.json();
 
-      // Header badges
       const m = APP_DATA.metrics;
       document.getElementById("header-badges").innerHTML = `
-        <span class="hbadge">${m.total_classes} Classes OWL</span>
-        <span class="hbadge">${m.total_triples} Triplets RDF</span>
-        <span class="hbadge">${m.snomed_mapped_concepts} Codes SNOMED CT</span>
+        <span class="stat-pill lavender">${m.total_classes} OWL</span>
+        <span class="stat-pill mint">${m.total_triples} RDF</span>
+        <span class="stat-pill sky">${m.snomed_mapped_concepts} SNOMED</span>
       `;
 
-      // Symptom chips
       const symContainer = document.getElementById("symptom-chips");
       APP_DATA.symptoms.forEach(s => {
         if (["UpperAirwaySymptom", "LowerAirwaySymptom", "SystemicSymptom"].includes(s.name)) return;
@@ -491,11 +1245,12 @@
           if (selectedSymptoms.has(s.name)) selectedSymptoms.delete(s.name);
           else selectedSymptoms.add(s.name);
           el.classList.toggle("selected");
+          updateCounts();
+          if (USE_ANIM) gsap.fromTo(el, { scale: 0.9 }, { scale: 1, duration: 0.25, ease: "back.out(2.2)" });
         };
         symContainer.appendChild(el);
       });
 
-      // Risk factor chips
       const rfContainer = document.getElementById("risk-chips");
       APP_DATA.risk_factors.forEach(r => {
         const el = document.createElement("span");
@@ -506,20 +1261,24 @@
           if (selectedRisks.has(r.name)) selectedRisks.delete(r.name);
           else selectedRisks.add(r.name);
           el.classList.toggle("selected");
+          updateCounts();
+          if (USE_ANIM) gsap.fromTo(el, { scale: 0.9 }, { scale: 1, duration: 0.25, ease: "back.out(2.2)" });
         };
         rfContainer.appendChild(el);
       });
 
-      // Preset patients
+      updateCounts();
+      syncPatientBadge();
+      syncSpo2Tile();
+
       const patSelect = document.getElementById("preset-patient");
       APP_DATA.patients.forEach((p, idx) => {
         const opt = document.createElement("option");
         opt.value = idx;
-        opt.textContent = `${p.name} (${p.age} ans, T=${p.temperature}°C, SpO2=${p.spo2}%)`;
+        opt.textContent = `${p.name} (${p.age} ans · ${p.temperature}°C · SpO₂ ${p.spo2}%)`;
         patSelect.appendChild(opt);
       });
 
-      // Graph focus dropdown
       const gf = document.getElementById("graph-focus");
       APP_DATA.diseases.forEach(d => {
         const opt = document.createElement("option");
@@ -528,7 +1287,6 @@
         gf.appendChild(opt);
       });
 
-      // SPARQL presets
       const spSel = document.getElementById("sparql-presets");
       APP_DATA.sparql_presets.forEach((q, idx) => {
         const opt = document.createElement("option");
@@ -538,16 +1296,23 @@
       });
       selectSparqlPreset();
       renderMetricsTab();
+
+      const activeBtn = document.querySelector("nav.tabs button.active");
+      moveTabIndicator(activeBtn, true);
+      window.addEventListener("resize", () => moveTabIndicator(document.querySelector("nav.tabs button.active"), true));
+
+      if (USE_ANIM) {
+        gsap.from("#patient-card", { opacity: 0, y: 16, duration: 0.48, ease: "power2.out", clearProps: "transform" });
+      }
+
       runDiagnosis();
 
-      // Deep-link tab support via ?tab=diag|graph|sparql|metrics
       const urlTab = new URLSearchParams(window.location.search).get("tab");
       if (urlTab) {
         const targetId = "tab-" + urlTab;
-        const btnMap = { "tab-diag": 0, "tab-graph": 1, "tab-sparql": 2, "tab-metrics": 3 };
-        const btns = document.querySelectorAll("nav.tabs button");
-        if (targetId in btnMap && btns[btnMap[targetId]]) {
-          switchTab(targetId, btns[btnMap[targetId]]);
+        const btn = document.querySelector(`nav.tabs button[data-tab="${targetId}"]`);
+        if (btn) {
+          switchTab(targetId, btn);
           if (urlTab === "sparql") runSparql();
         }
       }
@@ -561,6 +1326,8 @@
       document.getElementById("pat-age").value = p.age;
       document.getElementById("pat-temp").value = p.temperature;
       document.getElementById("pat-spo2").value = p.spo2;
+      syncPatientBadge();
+      syncSpo2Tile();
       selectedSymptoms = new Set(p.symptoms);
       selectedRisks = new Set(p.risk_factors);
       document.querySelectorAll("#symptom-chips .chip").forEach(el => {
@@ -569,6 +1336,7 @@
       document.querySelectorAll("#risk-chips .chip").forEach(el => {
         el.classList.toggle("selected", selectedRisks.has(el.dataset.name));
       });
+      updateCounts();
       runDiagnosis();
     }
 
@@ -590,92 +1358,249 @@
       renderDiagnosis(data);
     }
 
+    function toggleTrace() {
+      const body = document.getElementById("trace-list-wrap");
+      const btn = document.getElementById("trace-toggle-btn");
+      if (!body || !btn) return;
+      traceOpen = !traceOpen;
+      btn.textContent = traceOpen ? "Masquer" : "Afficher";
+      if (!USE_ANIM) { body.style.display = traceOpen ? "block" : "none"; return; }
+      if (traceOpen) {
+        body.style.display = "block";
+        gsap.fromTo(body, { height: 0, opacity: 0 }, { height: "auto", opacity: 1, duration: 0.28, ease: "power2.out" });
+      } else {
+        gsap.to(body, { height: 0, opacity: 0, duration: 0.22, ease: "power2.in", onComplete: () => { body.style.display = "none"; } });
+      }
+    }
+
     function renderDiagnosis(d) {
-      const box = document.getElementById("diag-results-card");
-      let html = `
-        <h2>Résultats du Raisonnement Clinique — ${d.patient_name}</h2>
-        <div class="triage-banner triage-${d.triage_level}">
-          <strong>Niveau de Triage : ${d.triage_level}</strong> — ${d.triage_reason}
-          <div style="margin-top:6px;">
-            ${d.inferred_triage_classes.map(c => `<span class="tag owl">OWL: ${c}</span>`).join("")}
+      const box = document.getElementById("diag-results");
+      if (!d.differential_diagnoses.length) {
+        box.innerHTML = `<div class="bento-card diag-anim"><p class="empty-state">Aucune pathologie correspondante trouvée pour les symptômes sélectionnés.</p></div>`;
+        return;
+      }
+
+      const best = d.differential_diagnoses[0];
+      const triageTheme = d.triage_level === "URGENT" ? "coral" : (d.triage_level === "MODÉRÉ" ? "amber" : "mint");
+      const owlPrimary = d.inferred_triage_classes.length ? d.inferred_triage_classes[0] : "StandardPatient";
+      const owlExtra = d.inferred_triage_classes.length > 1 ? ` +${d.inferred_triage_classes.slice(1).join(", ")}` : "Raisonnement ontologique";
+      const contagiousTxt = best.is_contagious === true ? "Contagieuse" : (best.is_contagious === false ? "Non contagieuse" : "—");
+      const durationTxt = best.typical_duration_days ? `Durée : ${best.typical_duration_days} j` : "Durée : —";
+
+      // Organ chain (direct organs first, then inferred via partOf+)
+      const inferredOnly = best.inferred_organs.filter(o => !best.direct_organs.includes(o));
+      const directLabels = best.direct_organs.map(o => {
+        const idx = best.inferred_organs.indexOf(o);
+        return (idx >= 0 ? best.inferred_organs_fr[idx] : o).split(" (")[0];
+      });
+      const inferredLabels = inferredOnly.map(o => {
+        const idx = best.inferred_organs.indexOf(o);
+        return (idx >= 0 ? best.inferred_organs_fr[idx] : o).split(" (")[0];
+      });
+      const organChainHtml = [
+        ...directLabels.slice(0, 2).map(l => `<span class="organ-node">${escapeHtml(l)}</span>`),
+        ...inferredLabels.slice(0, 3).map(l => `<span class="organ-arrow">→</span><span class="organ-node inferred">${escapeHtml(l)}</span>`),
+      ].join("");
+
+      // Donut SVG math
+      const radius = 64;
+      const circumference = 2 * Math.PI * radius;
+      const targetOffset = circumference * (1 - Math.min(100, Math.max(0, best.confidence)) / 100);
+
+      // Differential rows (#2+)
+      const others = d.differential_diagnoses.slice(1, 5);
+      const diffHtml = others.length ? `
+        <div class="diff-title-lbl">Diagnostics différentiels</div>
+        <div class="diff-rows">
+          ${others.map((diag, idx) => `
+            <div class="diff-row">
+              <span class="diff-rank">#${idx + 2}</span>
+              <span class="diff-name" title="${escapeHtml(diag.label_fr)}">${escapeHtml(diag.label_fr)}</span>
+              <div class="diff-bar-track"><div class="diff-bar-fill" style="width:${diag.confidence}%"></div></div>
+              <span class="diff-pct">${diag.confidence}%</span>
+            </div>
+          `).join("")}
+        </div>
+      ` : "";
+
+      // Dot colors cycling for trace
+      const dotColors = ["#0f766e", "#dc2626", "#6d28d9", "#0284c7", "#d97706"];
+
+      box.innerHTML = `
+        <!-- Top Trio Bento Row -->
+        <div class="top-trio">
+          <div class="mini-bento ${triageTheme} diag-anim">
+            <div class="mini-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+            <div class="mini-title">TRIAGE : ${escapeHtml(d.triage_level)}</div>
+            <div class="mini-sub">${escapeHtml(d.triage_reason)}</div>
+          </div>
+
+          <div class="mini-bento lavender diag-anim">
+            <div class="mini-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+            </div>
+            <div class="mini-title">Classe OWL : ${escapeHtml(owlPrimary)}</div>
+            <div class="mini-sub">${escapeHtml(owlExtra)}</div>
+          </div>
+
+          <div class="mini-bento sky diag-anim">
+            <div class="mini-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <div class="mini-title">${escapeHtml(durationTxt)} · ${escapeHtml(contagiousTxt)}</div>
+            <div class="mini-sub">Gravité pathologie : <strong>${escapeHtml(best.severity_level || "—")}</strong></div>
+          </div>
+        </div>
+
+        <!-- Center Hero Diagnosis Bento Card -->
+        <article class="hero-card diag-anim">
+          <div>
+            <div class="hero-header">
+              <h2 class="hero-title">${escapeHtml(best.label_fr)}</h2>
+              ${best.snomed_code ? `<span class="tag teal mono">SNOMED ${escapeHtml(best.snomed_code)}</span>` : ""}
+              ${best.icd10_code ? `<span class="tag slate mono">CIM-10 ${escapeHtml(best.icd10_code)}</span>` : ""}
+              ${best.inferred_types.map(t => `<span class="tag lavender">${escapeHtml(t)}</span>`).join("")}
+            </div>
+
+            ${organChainHtml ? `<div class="organ-chain" title="Propagation méréologique affects o partOf -> affects">${organChainHtml}</div>` : ""}
+
+            <div class="hero-meta-line"><strong>Symptômes concordants :</strong> ${escapeHtml(best.matched_symptoms_fr.join(", "))}</div>
+            ${best.pathogens_fr.length ? `<div class="hero-meta-line"><strong>Agents pathogènes :</strong> ${escapeHtml(best.pathogens_fr.join(", "))}</div>` : ""}
+
+            ${best.clinical_guideline ? `<div class="guideline-box"><strong>Recommandation (<code>clinicalGuideline</code>) :</strong> ${escapeHtml(best.clinical_guideline)}</div>` : ""}
+            ${d.stewardship_note ? `<div class="stewardship-box"><strong>Bon usage :</strong> ${formatInlineCode(d.stewardship_note)}</div>` : ""}
+
+            ${diffHtml}
+          </div>
+
+          <div class="donut-wrap">
+            <svg class="donut-svg" viewBox="0 0 160 160">
+              <defs>
+                <linearGradient id="bentoDonutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#0f766e" />
+                  <stop offset="100%" stop-color="#2dd4bf" />
+                </linearGradient>
+              </defs>
+              <circle cx="80" cy="80" r="${radius}" fill="none" stroke="#e6eef3" stroke-width="14" />
+              <circle
+                id="donut-arc"
+                cx="80" cy="80" r="${radius}"
+                fill="none"
+                stroke="url(#bentoDonutGrad)"
+                stroke-width="14"
+                stroke-linecap="round"
+                stroke-dasharray="${circumference.toFixed(2)}"
+                stroke-dashoffset="${targetOffset.toFixed(2)}"
+              />
+            </svg>
+            <div class="donut-center">
+              <div class="donut-value" id="donut-value" data-target="${best.confidence}">${best.confidence}%</div>
+              <div class="donut-label">Certitude IA · OWL</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Bottom Split Pair -->
+        <div class="bottom-pair">
+          <div class="bento-card mint diag-anim">
+            <div class="card-kicker" style="margin-bottom: 12px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+              <span>Médicaments &amp; Soulagement</span>
+            </div>
+            <div class="med-pills">
+              ${d.recommended_medications.map(m => {
+                const rx = m.requires_prescription === true ? "Ordonnance" : (m.requires_prescription === false ? "Sans ord." : "");
+                const relief = m.relieved_symptoms_fr && m.relieved_symptoms_fr.length
+                  ? `Soulage : ${m.relieved_symptoms_fr.join(", ")}`
+                  : m.role;
+                return `
+                  <div class="med-pill">
+                    <div class="med-pill-top">
+                      <span>✓ ${escapeHtml(m.label_fr)}</span>
+                      ${rx ? `<span class="tag ${m.requires_prescription ? 'sky' : 'mint'}" style="font-size:0.65rem;padding:1px 7px;">${escapeHtml(rx)}</span>` : ""}
+                    </div>
+                    <div class="med-pill-sub">SNOMED ${escapeHtml(m.snomed_code || "N/A")} · ${escapeHtml(relief)}</div>
+                  </div>
+                `;
+              }).join("")}
+              ${d.contraindicated_medications.map(m => `
+                <div class="med-pill blocked">
+                  <div class="med-pill-top">
+                    <span>✕ ${escapeHtml(m.label_fr)}</span>
+                    <span class="tag coral" style="font-size:0.65rem;padding:1px 7px;">Écarté</span>
+                  </div>
+                  <div class="med-pill-sub">${escapeHtml(m.reason)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="bento-card diag-anim">
+            <div class="card-kicker" style="margin-bottom: 10px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+              <span>Trace d'inférence</span>
+              <button class="trace-toggle" id="trace-toggle-btn" type="button" onclick="toggleTrace()">${traceOpen ? "Masquer" : "Afficher"}</button>
+            </div>
+            <div id="trace-list-wrap" style="overflow:hidden;${traceOpen ? "" : "display:none;"}">
+              <ul class="trace-list">
+                ${d.reasoning_trace.map((line, i) => `
+                  <li>
+                    <span class="trace-dot" style="background:${dotColors[i % dotColors.length]}"></span>
+                    <span>${formatInlineCode(line)}</span>
+                  </li>
+                `).join("")}
+              </ul>
+              ${d.owl_patient_assertions && d.owl_patient_assertions.diagnosedWith ? `
+                <div class="assertions-row">
+                  <strong>Assertions OWL (ABox) :</strong>
+                  <span class="tag slate mono">severityLevel: ${escapeHtml(d.owl_patient_assertions.severityLevel)}</span>
+                  <span class="tag lavender mono">diagnosedWith: ${escapeHtml(d.owl_patient_assertions.diagnosedWith)}</span>
+                  ${d.owl_patient_assertions.prescribedMedication.map(x => `<span class="tag mint mono">${escapeHtml(x)}</span>`).join("")}
+                </div>
+              ` : ""}
+            </div>
           </div>
         </div>
       `;
 
-      if (d.differential_diagnoses.length === 0) {
-        html += `<p>Aucune pathologie correspondante trouvée pour les symptômes sélectionnés.</p>`;
-      } else {
-        html += `<h3>Diagnostic Différentiel Classé</h3>`;
-        d.differential_diagnoses.forEach((diag, idx) => {
-          html += `
-            <div class="diag-item ${idx === 0 ? "top" : ""}">
-              <div class="diag-header">
-                <span class="diag-title">${idx + 1}. ${diag.label_fr}</span>
-                <span class="score-pill">${diag.confidence}%</span>
-              </div>
-              <div class="progress-bar"><div class="progress-fill" style="width:${diag.confidence}%"></div></div>
-              <div>
-                ${diag.snomed_code ? `<span class="tag snomed">SNOMED CT: ${diag.snomed_code}</span>` : ""}
-                ${diag.icd10_code ? `<span class="tag snomed">CIM-10: ${diag.icd10_code}</span>` : ""}
-                ${diag.severity_level ? `<span class="tag ${diag.severity_level === 'URGENT' ? 'danger' : ''}">Gravité: ${diag.severity_level}</span>` : ""}
-                ${diag.is_contagious !== null && diag.is_contagious !== undefined ? `<span class="tag ${diag.is_contagious ? 'danger' : 'med'}">${diag.is_contagious ? 'Contagieuse' : 'Non contagieuse'}</span>` : ""}
-                ${diag.typical_duration_days ? `<span class="tag">Durée typique: ${diag.typical_duration_days} j</span>` : ""}
-                ${diag.inferred_types.map(t => `<span class="tag owl">${t}</span>`).join("")}
-              </div>
-              <div style="font-size:0.83rem; margin-top:6px;">
-                <strong>Symptômes concordants :</strong> ${diag.matched_symptoms_fr.join(", ")}<br/>
-                <strong>Organes atteints (via <code>partOf</code>) :</strong> ${diag.inferred_organs_fr.join(", ")}<br/>
-                ${diag.pathogens_fr.length ? `<strong>Agents pathogènes :</strong> ${diag.pathogens_fr.join(", ")}<br/>` : ""}
-                ${idx === 0 && diag.clinical_guideline ? `<strong>Recommandation (<code>clinicalGuideline</code>) :</strong> ${diag.clinical_guideline}` : ""}
-              </div>
-            </div>
-          `;
-        });
+      // GSAP Animations
+      if (USE_ANIM) {
+        gsap.fromTo(
+          box.querySelectorAll(".diag-anim"),
+          { opacity: 0, y: 14, scale: 0.985 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.42, stagger: 0.055, ease: "power2.out", clearProps: "transform" }
+        );
+        const arc = document.getElementById("donut-arc");
+        if (arc) {
+          gsap.fromTo(arc, { strokeDashoffset: circumference }, { strokeDashoffset: targetOffset, duration: 0.85, ease: "power3.out" });
+        }
+        const valEl = document.getElementById("donut-value");
+        if (valEl) {
+          const target = Number(valEl.dataset.target || 0);
+          const obj = { v: 0 };
+          gsap.to(obj, { v: target, duration: 0.78, ease: "power2.out", onUpdate: () => { valEl.textContent = `${obj.v.toFixed(1)}%`; } });
+        }
+        gsap.fromTo(
+          box.querySelectorAll(".diff-bar-fill"),
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.6, stagger: 0.06, ease: "power2.out" }
+        );
       }
-
-      if (d.stewardship_note) {
-        html += `<div class="triage-banner triage-MODÉRÉ" style="margin-top:10px;"><strong>Alerte Bon Usage :</strong> ${d.stewardship_note}</div>`;
-      }
-
-      html += `<h3>Recommandations Thérapeutiques &amp; Sécurité Médicamenteuse</h3><div>`;
-      d.recommended_medications.forEach(m => {
-        const rx = m.requires_prescription === true ? "Ordonnance" : (m.requires_prescription === false ? "Sans ordonnance" : "");
-        const relief = m.relieved_symptoms_fr && m.relieved_symptoms_fr.length ? ` — soulage : ${m.relieved_symptoms_fr.join(", ")}` : "";
-        html += `<span class="tag med">✓ ${m.label_fr}${rx ? ` (${rx})` : ""} [SNOMED ${m.snomed_code || "N/A"}]${relief}</span>`;
-      });
-      d.contraindicated_medications.forEach(m => {
-        html += `<span class="tag danger">✕ ${m.label_fr} — ${m.reason}</span>`;
-      });
-      html += `</div>`;
-
-      if (d.owl_patient_assertions && d.owl_patient_assertions.diagnosedWith) {
-        html += `<h3>Assertions OWL proposées (<code>Patient</code> ABox)</h3><div style="font-size:0.82rem; color:var(--muted);">
-          <code>severityLevel</code> : <span class="tag">${d.owl_patient_assertions.severityLevel}</span> |
-          <code>diagnosedWith</code> : <span class="tag owl">${d.owl_patient_assertions.diagnosedWith}</span> |
-          <code>prescribedMedication</code> : ${d.owl_patient_assertions.prescribedMedication.map(x => `<span class="tag med">${x}</span>`).join("")}
-        </div>`;
-      }
-
-      html += `<h3>Trace Explicable du Moteur d'Inférence</h3><ul class="trace-list">`;
-      d.reasoning_trace.forEach(line => {
-        html += `<li>${line}</li>`;
-      });
-      html += `</ul>`;
-
-      box.innerHTML = html;
     }
 
     function selectSparqlPreset() {
       const idx = Number(document.getElementById("sparql-presets").value || 0);
       const q = APP_DATA.sparql_presets[idx];
-      document.getElementById("sparql-desc").textContent = q.description;
+      document.getElementById("sparql-desc").innerHTML = formatInlineCode(q.description);
       document.getElementById("sparql-editor").value = q.query;
     }
 
     async function runSparql() {
       const query = document.getElementById("sparql-editor").value;
       const status = document.getElementById("sparql-status");
-      status.textContent = "Exécution...";
+      status.textContent = "Exécution…";
       const t0 = performance.now();
       const res = await fetch("/api/sparql", {
         method: "POST",
@@ -684,79 +1609,90 @@
       });
       const data = await res.json();
       const dt = (performance.now() - t0).toFixed(1);
+      const out = document.getElementById("sparql-output");
       if (data.error) {
-        status.textContent = "Erreur SPARQL : " + data.error;
-        document.getElementById("sparql-output").innerHTML = "";
+        status.textContent = `Erreur SPARQL : ${data.error}`;
+        out.innerHTML = "";
         return;
       }
       status.textContent = `${data.count} résultat(s) en ${dt} ms`;
       if (data.count === 0) {
-        document.getElementById("sparql-output").innerHTML = "<p>Aucun résultat.</p>";
+        out.innerHTML = `<p class="empty-state" style="margin-top:10px;">Aucun résultat.</p>`;
         return;
       }
-      let html = `<table class="sparql-table"><thead><tr>${data.variables.map(v => `<th>?${v}</th>`).join("")}</tr></thead><tbody>`;
+      let html = `<div class="table-wrap"><table class="sparql-table"><thead><tr>${data.variables.map(v => `<th class="mono">?${escapeHtml(v)}</th>`).join("")}</tr></thead><tbody>`;
       data.rows.forEach(r => {
-        html += `<tr>${data.variables.map(v => `<td>${r[v] ?? ""}</td>`).join("")}</tr>`;
+        html += `<tr>${data.variables.map(v => `<td>${escapeHtml(r[v] ?? "")}</td>`).join("")}</tr>`;
       });
-      html += `</tbody></table>`;
-      document.getElementById("sparql-output").innerHTML = html;
+      html += `</tbody></table></div>`;
+      out.innerHTML = html;
+
+      if (USE_ANIM) {
+        gsap.fromTo(
+          Array.from(out.querySelectorAll("tbody tr")).slice(0, 24),
+          { opacity: 0, y: 6 },
+          { opacity: 1, y: 0, duration: 0.28, stagger: 0.014, ease: "power2.out" }
+        );
+      }
     }
 
     function renderMetricsTab() {
       const m = APP_DATA.metrics;
       const kpis = [
-        { val: m.total_triples, lbl: "Triplets RDF" },
-        { val: m.total_classes, lbl: "Classes OWL" },
-        { val: m.total_object_properties, lbl: "Object Properties" },
-        { val: m.total_individuals, lbl: "Individus (ABox)" },
-        { val: m.snomed_mapped_concepts, lbl: "Concepts SNOMED CT" },
-        { val: m.diseases_count, lbl: "Maladies Modélisées" },
+        { val: m.total_triples, lbl: "Triplets RDF", tone: "mint" },
+        { val: m.total_classes, lbl: "Classes OWL", tone: "lavender" },
+        { val: m.total_object_properties, lbl: "Object Properties", tone: "sky" },
+        { val: m.total_individuals, lbl: "Individus (ABox)", tone: "amber" },
+        { val: m.snomed_mapped_concepts, lbl: "Concepts SNOMED CT", tone: "coral" },
+        { val: m.diseases_count, lbl: "Maladies Modélisées", tone: "white" },
       ];
       document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
-        <div class="kpi"><div class="val">${k.val}</div><div class="lbl">${k.lbl}</div></div>
+        <div class="kpi ${k.tone}"><div class="val" data-target="${k.val}">${k.val}</div><div class="lbl">${escapeHtml(k.lbl)}</div></div>
       `).join("");
 
-      let patHtml = `<table class="sparql-table"><thead><tr><th>Patient</th><th>Âge</th><th>Temp.</th><th>SpO2</th><th>Gravité</th><th>Diagnostic (<code>diagnosedWith</code>)</th><th>Prescriptions (<code>prescribedMedication</code>)</th><th>Classes OWL Inférées</th></tr></thead><tbody>`;
+      let patHtml = `<div class="table-wrap"><table class="sparql-table"><thead><tr><th>Patient</th><th>Âge</th><th>Temp.</th><th>SpO₂</th><th>Gravité</th><th>Diagnostic (diagnosedWith)</th><th>Prescriptions (prescribedMedication)</th><th>Classes OWL Inférées</th></tr></thead><tbody>`;
       APP_DATA.patients.forEach(p => {
+        const sevCls = p.severity_level === "URGENT" ? "coral" : (p.severity_level === "MODÉRÉ" ? "amber" : "mint");
         patHtml += `<tr>
-          <td><strong>${p.name}</strong></td>
-          <td>${p.age} ans</td>
-          <td>${p.temperature}°C</td>
-          <td>${p.spo2}%</td>
-          <td><span class="tag ${p.severity_level === 'URGENT' ? 'danger' : ''}">${p.severity_level || "-"}</span></td>
-          <td>${(p.diagnosed_with_fr || p.diagnosed_with || []).join(", ") || "-"}</td>
-          <td>${(p.prescribed_medications_fr || p.prescribed_medications || []).join(", ") || "-"}</td>
-          <td>${p.inferred_triage_classes.map(c => `<span class="tag owl">${c}</span>`).join(" ")}</td>
+          <td><strong>${escapeHtml(p.name)}</strong></td>
+          <td class="tabular">${escapeHtml(p.age)} ans</td>
+          <td class="tabular">${escapeHtml(p.temperature)} °C</td>
+          <td class="tabular">${escapeHtml(p.spo2)} %</td>
+          <td><span class="tag ${sevCls}">${escapeHtml(p.severity_level || "-")}</span></td>
+          <td>${escapeHtml((p.diagnosed_with_fr || p.diagnosed_with || []).join(", ") || "-")}</td>
+          <td>${escapeHtml((p.prescribed_medications_fr || p.prescribed_medications || []).join(", ") || "-")}</td>
+          <td>${p.inferred_triage_classes.map(c => `<span class="tag lavender">${escapeHtml(c)}</span>`).join(" ")}</td>
         </tr>`;
       });
-      patHtml += `</tbody></table>`;
+      patHtml += `</tbody></table></div>`;
       document.getElementById("cohort-table").innerHTML = patHtml;
 
-      let disHtml = `<table class="sparql-table"><thead><tr><th>Maladie</th><th>SNOMED CT</th><th>Gravité</th><th>Contagieuse</th><th>Durée (j)</th><th>Organes directs</th><th>Organes inférés (partOf+)</th><th>Types OWL inférés</th></tr></thead><tbody>`;
+      let disHtml = `<div class="table-wrap"><table class="sparql-table"><thead><tr><th>Maladie</th><th>SNOMED CT</th><th>Gravité</th><th>Contagieuse</th><th>Durée (j)</th><th>Organes directs</th><th>Organes inférés (partOf+)</th><th>Types OWL inférés</th></tr></thead><tbody>`;
       APP_DATA.diseases.forEach(d => {
+        const sevCls = d.severity_level === "URGENT" ? "coral" : (d.severity_level === "MODÉRÉ" ? "amber" : "mint");
         disHtml += `<tr>
-          <td><strong>${d.label_fr}</strong>${d.clinical_guideline ? `<div style="font-size:0.75rem;color:var(--muted);margin-top:3px;">${d.clinical_guideline}</div>` : ""}</td>
-          <td><span class="tag snomed">${d.snomed_code || "-"}</span></td>
-          <td><span class="tag ${d.severity_level === 'URGENT' ? 'danger' : ''}">${d.severity_level || "-"}</span></td>
+          <td><strong>${escapeHtml(d.label_fr)}</strong>${d.clinical_guideline ? `<div class="guideline-sub">${escapeHtml(d.clinical_guideline)}</div>` : ""}</td>
+          <td><span class="tag sky mono">${escapeHtml(d.snomed_code || "-")}</span></td>
+          <td><span class="tag ${sevCls}">${escapeHtml(d.severity_level || "-")}</span></td>
           <td>${d.is_contagious === true ? "Oui" : (d.is_contagious === false ? "Non" : "-")}</td>
-          <td>${d.typical_duration_days ?? "-"}</td>
-          <td>${d.direct_organs.join(", ")}</td>
-          <td>${d.inferred_organs.join(", ")}</td>
-          <td>${d.inferred_types.map(t => `<span class="tag owl">${t}</span>`).join(" ")}</td>
+          <td class="tabular">${escapeHtml(d.typical_duration_days ?? "-")}</td>
+          <td>${escapeHtml(d.direct_organs.join(", "))}</td>
+          <td>${escapeHtml(d.inferred_organs.join(", "))}</td>
+          <td>${d.inferred_types.map(t => `<span class="tag lavender">${escapeHtml(t)}</span>`).join(" ")}</td>
         </tr>`;
       });
-      disHtml += `</tbody></table>`;
+      disHtml += `</tbody></table></div>`;
       document.getElementById("diseases-table").innerHTML = disHtml;
     }
 
-    // Simple Force-Directed Canvas Knowledge Graph
+    // Force-Directed Canvas Knowledge Graph
     const CAT_COLORS = {
-      Disease: "#ef4444",
-      Symptom: "#38bdf8",
-      Medication: "#10b981",
-      AnatomicalStructure: "#f59e0b",
-      Pathogen: "#a855f7",
-      RiskFactor: "#ec4899",
+      Disease: "#dc2626",
+      Symptom: "#0284c7",
+      Medication: "#0f766e",
+      AnatomicalStructure: "#d97706",
+      Pathogen: "#7c3aed",
+      RiskFactor: "#db2777",
     };
 
     let kgAnim = null;
@@ -771,100 +1707,122 @@
       if (kgAnim) cancelAnimationFrame(kgAnim);
       const canvas = document.getElementById("kg-canvas");
       const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      const dpr = window.devicePixelRatio || 1;
+      const width = Math.max(300, rect.width);
+      const height = Math.max(300, rect.height);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
       const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
 
       const nodeMap = {};
       nodes.forEach((n, i) => {
-        const angle = (i / nodes.length) * Math.PI * 2;
-        const r = Math.min(canvas.width, canvas.height) * 0.34;
-        n.x = canvas.width / 2 + Math.cos(angle) * r + (Math.random() - 0.5) * 30;
-        n.y = canvas.height / 2 + Math.sin(angle) * r + (Math.random() - 0.5) * 30;
+        const angle = (i / Math.max(nodes.length, 1)) * Math.PI * 2;
+        const r = Math.min(width, height) * 0.34;
+        n.x = width / 2 + Math.cos(angle) * r + (Math.random() - 0.5) * 24;
+        n.y = height / 2 + Math.sin(angle) * r + (Math.random() - 0.5) * 24;
         n.vx = 0; n.vy = 0;
         nodeMap[n.id] = n;
       });
 
       let dragNode = null;
+      let hoverNode = null;
+
+      function inspect(node) {
+        if (!node) return;
+        document.getElementById("graph-node-info").innerHTML =
+          `<strong>${escapeHtml(node.label)}</strong> <span class="mono" style="color:var(--muted);">(${escapeHtml(node.id)})</span> — <span class="tag slate">${escapeHtml(node.category)}</span> ${node.snomed_code ? `<span class="tag sky mono">SNOMED ${escapeHtml(node.snomed_code)}</span>` : ""} ${node.icd10_code ? `<span class="tag mint mono">${escapeHtml(node.icd10_code)}</span>` : ""}`;
+      }
+
       canvas.onmousedown = e => {
         const br = canvas.getBoundingClientRect();
         const mx = e.clientX - br.left, my = e.clientY - br.top;
         dragNode = nodes.find(n => Math.hypot(n.x - mx, n.y - my) < 16) || null;
-        if (dragNode) {
-          document.getElementById("graph-node-info").innerHTML =
-            `<strong>${dragNode.label}</strong> (${dragNode.id}) — Catégorie : <code>${dragNode.category}</code> | SNOMED CT : <code>${dragNode.snomed_code || "N/A"}</code>`;
-        }
+        if (dragNode) inspect(dragNode);
       };
       canvas.onmousemove = e => {
-        if (!dragNode) return;
         const br = canvas.getBoundingClientRect();
-        dragNode.x = e.clientX - br.left;
-        dragNode.y = e.clientY - br.top;
+        const mx = e.clientX - br.left, my = e.clientY - br.top;
+        if (dragNode) { dragNode.x = mx; dragNode.y = my; return; }
+        hoverNode = nodes.find(n => Math.hypot(n.x - mx, n.y - my) < 14) || null;
+        canvas.style.cursor = hoverNode ? "pointer" : "grab";
+        if (hoverNode) inspect(hoverNode);
       };
       canvas.onmouseup = () => { dragNode = null; };
+      canvas.onmouseleave = () => { dragNode = null; hoverNode = null; };
 
       function tick() {
-        // Repulsion
         for (let i = 0; i < nodes.length; i++) {
           for (let j = i + 1; j < nodes.length; j++) {
             const a = nodes[i], b = nodes[j];
-            let dx = b.x - a.x, dy = b.y - a.y;
-            let dist = Math.hypot(dx, dy) || 1;
-            if (dist < 140) {
-              const f = (140 - dist) * 0.015;
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            if (dist < 145) {
+              const f = (145 - dist) * 0.015;
               const fx = (dx / dist) * f, fy = (dy / dist) * f;
               a.vx -= fx; a.vy -= fy;
               b.vx += fx; b.vy += fy;
             }
           }
         }
-        // Attraction along edges
         edges.forEach(e => {
           const s = nodeMap[e.source], t = nodeMap[e.target];
           if (!s || !t) return;
           const dx = t.x - s.x, dy = t.y - s.y;
           const dist = Math.hypot(dx, dy) || 1;
-          const f = (dist - 105) * 0.008;
+          const f = (dist - 108) * 0.008;
           const fx = (dx / dist) * f, fy = (dy / dist) * f;
           s.vx += fx; s.vy += fy;
           t.vx -= fx; t.vy -= fy;
         });
-        // Center gravity & damping
         nodes.forEach(n => {
           if (n === dragNode) return;
-          n.vx += (canvas.width / 2 - n.x) * 0.002;
-          n.vy += (canvas.height / 2 - n.y) * 0.002;
+          n.vx += (width / 2 - n.x) * 0.002;
+          n.vy += (height / 2 - n.y) * 0.002;
           n.vx *= 0.86; n.vy *= 0.86;
-          n.x = Math.max(30, Math.min(canvas.width - 30, n.x + n.vx));
-          n.y = Math.max(25, Math.min(canvas.height - 25, n.y + n.vy));
+          n.x = Math.max(30, Math.min(width - 90, n.x + n.vx));
+          n.y = Math.max(25, Math.min(height - 25, n.y + n.vy));
         });
 
-        // Draw
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.lineWidth = 1;
+        ctx.clearRect(0, 0, width, height);
+
         edges.forEach(e => {
           const s = nodeMap[e.source], t = nodeMap[e.target];
           if (!s || !t) return;
-          ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+          const isHl = hoverNode && (s === hoverNode || t === hoverNode);
+          ctx.save();
+          if (e.relation === "treatsSymptom") {
+            ctx.strokeStyle = isHl ? "#0f766e" : "rgba(15, 118, 110, 0.45)";
+            ctx.setLineDash([4, 3]);
+            ctx.lineWidth = isHl ? 2 : 1.3;
+          } else if (e.relation === "partOf") {
+            ctx.strokeStyle = isHl ? "#d97706" : "rgba(217, 119, 6, 0.45)";
+            ctx.lineWidth = isHl ? 2 : 1.2;
+          } else {
+            ctx.strokeStyle = isHl ? "rgba(15, 23, 42, 0.55)" : "rgba(148, 163, 184, 0.5)";
+            ctx.lineWidth = isHl ? 1.8 : 1;
+          }
           ctx.beginPath();
           ctx.moveTo(s.x, s.y);
           ctx.lineTo(t.x, t.y);
           ctx.stroke();
+          ctx.restore();
         });
 
         nodes.forEach(n => {
-          const radius = n.category === "Disease" ? 13 : 9;
-          ctx.fillStyle = CAT_COLORS[n.category] || "#94a3b8";
+          const isHl = n === hoverNode || n === dragNode;
+          const r = (n.category === "Disease" ? 11.5 : 8) + (isHl ? 2 : 0);
           ctx.beginPath();
-          ctx.arc(n.x, n.y, radius, 0, Math.PI * 2);
+          ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = CAT_COLORS[n.category] || "#64748b";
           ctx.fill();
-          ctx.strokeStyle = "#0f172a";
-          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = isHl ? "#0f172a" : "#ffffff";
+          ctx.lineWidth = isHl ? 2.4 : 2.2;
           ctx.stroke();
 
-          ctx.fillStyle = "#e2e8f0";
-          ctx.font = n.category === "Disease" ? "bold 11px Segoe UI" : "10px Segoe UI";
-          ctx.fillText(n.label, n.x + radius + 4, n.y + 3);
+          ctx.fillStyle = "#0f172a";
+          ctx.font = n.category === "Disease" ? "700 11px Plus Jakarta Sans, Segoe UI, sans-serif" : "600 10px Plus Jakarta Sans, Segoe UI, sans-serif";
+          ctx.fillText(n.label.split(" (")[0], n.x + r + 5, n.y + 3.5);
         });
 
         kgAnim = requestAnimationFrame(tick);
