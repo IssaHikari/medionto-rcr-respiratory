@@ -119,6 +119,7 @@ def build_docx() -> Path:
         f"À partir de l'ébauche initiale centrée sur la rhinopharyngite aiguë (26 classes et 4 propriétés), "
         f"l'ontologie a été enrichie pour atteindre {metrics['total_classes']} classes OWL, "
         f"{metrics['total_object_properties']} propriétés objet, {metrics['total_data_properties']} propriétés de données, "
+        f"{metrics['total_annotation_properties']} propriétés d'annotation (snomedCode, icd10Code, clinicalGuideline), "
         f"{metrics['total_individuals']} individus (ABox) et {metrics['total_triples']} triplets RDF, dont "
         f"{metrics['snomed_mapped_concepts']} concepts alignés sur des identifiants SNOMED CT."
     )
@@ -214,7 +215,9 @@ def build_docx() -> Path:
             ["Propriétés transitives", "partOf et hasPart sur AnatomicalStructure (fermeture hiérarchique des organes)"],
             ["Chaîne de propriétés OWL 2", "affects o partOf -> affects (propagation automatique des lésions vers les organes parents)"],
             ["Classes définies (EquivalentClass)", "UpperRespiratoryTractDisease, LowerRespiratoryTractDisease, InfectiousDisease, ViralRespiratoryDisease, BacterialRespiratoryDisease, SevereRespiratoryDisease, UrgentTriagePatient, SuspectedBacterialPatient, SuspectedViralUpperPatient, SuspectedAsthmaPatient"],
-            ["Propriétés de données (DataProperty)", "patientName, patientAge, bodyTemperature, oxygenSaturation, severityLevel, isContagious, requiresPrescription, typicalDurationDays"],
+            ["Propriétés patient & thérapeutiques", "presentsSymptom, hasRiskProfile, diagnosedWith, prescribedMedication, treatsSymptom, contraindicatedFor"],
+            ["Propriétés de données (owl:hasValue & ABox)", "patientName, patientAge, bodyTemperature, oxygenSaturation, severityLevel, isContagious, requiresPrescription, typicalDurationDays"],
+            ["Propriétés d'annotation", "snomedCode (78 concepts), icd10Code (10 pathologies), clinicalGuideline (10 recommandations)"],
         ],
     )
 
@@ -241,11 +244,16 @@ def build_docx() -> Path:
     add_heading_styled(doc, "3. Présentation des résultats et évaluation", level=1)
     add_heading_styled(doc, "3.1 Métriques de l'ontologie et requêtes SPARQL", level=2)
     doc.add_paragraph(
-        f"L'ontologie finale totalise {metrics['total_triples']} triplets RDF et {metrics['total_classes']} classes OWL. "
+        f"L'ontologie finale totalise {metrics['total_triples']} triplets RDF, {metrics['total_classes']} classes OWL "
+        f"et {metrics['total_individuals']} individus (ABox). "
         f"La figure 1 illustre la répartition des concepts par axe SNOMED CT et le nombre de résultats retournés par "
-        f"chacune des 8 requêtes SPARQL hospitalières implémentées."
+        f"chacune des {len(PRESET_SPARQL_QUERIES)} requêtes SPARQL hospitalières implémentées."
     )
-    add_figure(doc, "fig1_ontology_metrics_sparql.png", "Figure 1 : Répartition des 105 classes OWL et résultats des 8 requêtes SPARQL.")
+    add_figure(
+        doc,
+        "fig1_ontology_metrics_sparql.png",
+        f"Figure 1 : Répartition des {metrics['total_classes']} classes OWL et résultats des {len(PRESET_SPARQL_QUERIES)} requêtes SPARQL.",
+    )
 
     sparql_rows = []
     for i, q in enumerate(PRESET_SPARQL_QUERIES, 1):

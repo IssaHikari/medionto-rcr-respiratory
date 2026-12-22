@@ -9,7 +9,7 @@
 
 ## Résumé
 
-Ce projet présente la conception, l'implémentation et l'évaluation d'une ontologie médicale hospitalière en **OWL 2 DL** dédiée aux pathologies respiratoires, inspirée des principes hiérarchiques et méréologiques de **SNOMED CT**, accompagnée d'un prototype logiciel complet d'aide au diagnostic clinique (**MediOnto RCR**). À partir d'un noyau initial modélisant la rhinopharyngite aiguë (`AcuteNasopharyngitis`), l'ontologie `RespiratoryDiseases.owl` a été étendue à **105 classes OWL**, **17 propriétés objet**, **8 propriétés de données**, **3 propriétés d'annotation** (`snomedCode`, `icd10Code`, `clinicalGuideline`), **45 individus (ABox)** et **1 729 triplets RDF**, dont **78 concepts alignés sur de véritables identifiants SNOMED CT**.
+Ce projet présente la conception, l'implémentation et l'évaluation d'une ontologie médicale hospitalière en **OWL 2 DL** dédiée aux pathologies respiratoires, inspirée des principes hiérarchiques et méréologiques de **SNOMED CT**, accompagnée d'un prototype logiciel complet d'aide au diagnostic clinique (**MediOnto RCR**). À partir d'un noyau initial modélisant la rhinopharyngite aiguë (`AcuteNasopharyngitis`), l'ontologie `RespiratoryDiseases.owl` a été étendue à **105 classes OWL**, **17 propriétés objet**, **8 propriétés de données**, **3 propriétés d'annotation** (`snomedCode`, `icd10Code`, `clinicalGuideline`), **66 individus (ABox)** et **1 972 triplets RDF**, dont **78 concepts alignés sur de véritables identifiants SNOMED CT**.
 
 L'application intègre : (1) un moteur de raisonnement sémantique exploitant la subsomption taxonomique, la méréologie transitive (`partOf`), la chaîne de propriétés `affects o partOf -> affects`, les classes définies (`owl:equivalentClass`) et la vérification des contre-indications médicamenteuses ; (2) une interface Web interactive hors ligne dotée d'un module de triage/diagnostic, d'un explorateur de graphe sémantique et d'une console **SPARQL 1.1** ; (3) un notebook Jupyter reproductible et une cohorte de validation de 10 cas cliniques obtenant **100,0 % de précision Top-1**, **100,0 % de précision de triage** et **2/2 détections de contre-indications**.
 
@@ -75,10 +75,15 @@ Ainsi, dès lors que `CommunityAcquiredPneumonia` affecte `Alveoli` et que `Alve
 - `LowerRespiratoryTractDisease` $\equiv \text{RespiratoryDisease} \sqcap \exists \text{affects}.\text{LowerRespiratoryTract}$
 - `UrgentTriagePatient` $\equiv \text{Patient} \sqcap \exists \text{presentsSymptom}.(\text{Dyspnea} \sqcup \text{ChestPain} \sqcup \text{HighFever})$
 
+#### Propriétés de données, annotations et suivi clinique ABox
+Les 8 propriétés de données (`patientName`, `patientAge`, `bodyTemperature`, `oxygenSaturation`, `severityLevel`, `isContagious`, `requiresPrescription`, `typicalDurationDays`), les 3 annotations (`snomedCode`, `icd10Code`, `clinicalGuideline`) ainsi que les relations thérapeutiques et de suivi (`treatsSymptom`, `diagnosedWith`, `prescribedMedication`) sont toutes exploitées :
+- Sur les classes de maladies et médicaments via des restrictions `owl:hasValue` (gravité, contagiosité, durée typique, prescription obligatoire) et des annotations `clinicalGuideline`.
+- Sur les 6 dossiers patients de l'ABox (`Patient_01_Karim` à `Patient_06_Nadia`), reliés aux individus canoniques `dis_*` et `med_*` via `diagnosedWith` et `prescribedMedication` (par ex. `Azithromycin` et `Paracetamol` prescrits à Nadia Toumi en excluant `Amoxicillin` pour `PenicillinAllergy`).
+
 ### 2.3 Choix techniques et stack logicielle
 - **Format de sérialisation :** Passage du format OWL/XML initial vers **RDF/XML standard** afin de garantir une compatibilité bidirectionnelle totale entre **Protégé Desktop (HermiT/Pellet)**, **RDFLib (SPARQL 1.1)** et **Owlready2**.
 - **Moteur d'inférence hybride Python :** `OntologyManager` (`src/ontology_manager.py`) combine Owlready2 et RDFLib pour calculer en Python pur la fermeture transitive `partOf+`, la propagation `affects o partOf`, la classification `EquivalentClass` et l'exposition d'un endpoint SPARQL 1.1, sans dépendance bloquante au runtime lors du déploiement Web.
-- **Moteur diagnostique pondéré et explicable :** `DiagnosticEngine` (`src/diagnostic_engine.py`) associe la subsomption hiérarchique OWL (par ex. `DryCough` $\sqsubseteq$ `Cough`), la pondération clinique des symptômes spécifiques (`Anosmia`, `Wheezing`, `FacialPain`, `Dyspnea`), des règles sur les constantes vitales ($\text{T} \ge 38{,}5^\circ\text{C} \Rightarrow \text{HighFever}$, $\text{SpO}_2 \le 93\% \Rightarrow \text{UrgentTriagePatient}$) et un module de sécurité médicamenteuse vérifiant `contraindicatedFor`.
+- **Moteur diagnostique pondéré et explicable :** `DiagnosticEngine` (`src/diagnostic_engine.py`) associe la subsomption hiérarchique OWL (par ex. `DryCough` $\sqsubseteq$ `Cough`), la pondération clinique des symptômes spécifiques (`Anosmia`, `Wheezing`, `FacialPain`, `Dyspnea`), des règles sur les constantes vitales ($\text{T} \ge 38{,}5^\circ\text{C} \Rightarrow \text{HighFever}$, $\text{SpO}_2 \le 93\% \Rightarrow \text{UrgentTriagePatient}$), l'exploitation des propriétés `treatsSymptom`, `requiresPrescription`, `severityLevel`, `isContagious`, `typicalDurationDays` et `clinicalGuideline`, la proposition d'assertions ABox (`diagnosedWith`, `prescribedMedication`, `severityLevel`) et un module de sécurité médicamenteuse vérifiant `contraindicatedFor`.
 - **Interface Web autonome :** Serveur HTTP Python (`src/web_app.py`) et SPA HTML5/Canvas (`static/index.html`) fonctionnant intégralement **hors ligne**.
 
 ---
@@ -86,7 +91,7 @@ Ainsi, dès lors que `CommunityAcquiredPneumonia` affecte `Alveoli` et que `Alve
 ## Chapitre 3 : Présentation des résultats et évaluation
 
 ### 3.1 Architecture et couverture de l'ontologie
-La figure ci-dessous présente la distribution des 105 classes OWL sur les 7 axes SNOMED CT ainsi que le volume de réponses produit par les 8 requêtes SPARQL hospitalières implémentées dans `src/sparql_queries.py`.
+La figure ci-dessous présente la distribution des 105 classes OWL sur les 7 axes SNOMED CT ainsi que le volume de réponses produit par les 11 requêtes SPARQL hospitalières implémentées dans `src/sparql_queries.py`.
 
 ![Métriques de l'ontologie et résultats SPARQL](docs/figures/fig1_ontology_metrics_sparql.png)
 
@@ -100,7 +105,7 @@ La figure suivante illustre le mécanisme de méréologie anatomique transitive 
 ![Méréologie anatomique transitive et chaîne affects o partOf](docs/figures/fig3_mereology_partof.png)
 
 ### 3.3 Exécution des requêtes SPARQL 1.1
-Les 8 requêtes prédéfinies démontrent la capacité d'interrogation sémantique de l'ontologie :
+Les 11 requêtes prédéfinies démontrent la capacité d'interrogation sémantique de l'ontologie :
 - **Q1 (Catalogue maladies & codes SNOMED/CIM-10) :** 16 lignes (incluant les classes mères et les 10 pathologies feuilles).
 - **Q2 (Profils cliniques `hasSymptom`) :** 54 paires maladie-symptôme extraites directement des restrictions `owl:Restriction`.
 - **Q3 (Virus vs Bactéries) :** 16 associations étiologiques permettant de distinguer les pathologies justifiant une antibiothérapie.
@@ -109,6 +114,9 @@ Les 8 requêtes prédéfinies démontrent la capacité d'interrogation sémantiq
 - **Q6 (Dossiers patients ABox) :** 6 patients hospitalisés avec constantes vitales et symptômes agrégés (`GROUP_CONCAT`).
 - **Q7 (Détection critique $\text{SpO}_2 \le 94\%$ ou $\text{T} \ge 38{,}5^\circ\text{C}$) :** 5 patients prioritaires identifiés.
 - **Q8 (Diagnostic différentiel sur `Dyspnea`) :** 12 couples maladie-organe associés à la dyspnée.
+- **Q9 (Métadonnées cliniques `owl:hasValue` & `clinicalGuideline`) :** 10 pathologies avec gravité, contagiosité, durée typique et recommandation clinique.
+- **Q10 (Médicaments, `treatsSymptom` & `requiresPrescription`) :** 11 médicaments avec statut d'ordonnance et symptômes soulagés.
+- **Q11 (Diagnostics posés & prescriptions ABox) :** 6 dossiers patients avec `severityLevel`, `diagnosedWith` et `prescribedMedication`.
 
 ### 3.4 Résultats sur la cohorte hospitalière et évaluation quantitative
 L'évaluation systématique conduite par `scripts/evaluate_system.py` sur les **10 cas cliniques étiquetés** (`data/patients_hospital.json`) donne les résultats suivants :
