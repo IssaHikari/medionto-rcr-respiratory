@@ -616,12 +616,16 @@
               <div>
                 ${diag.snomed_code ? `<span class="tag snomed">SNOMED CT: ${diag.snomed_code}</span>` : ""}
                 ${diag.icd10_code ? `<span class="tag snomed">CIM-10: ${diag.icd10_code}</span>` : ""}
+                ${diag.severity_level ? `<span class="tag ${diag.severity_level === 'URGENT' ? 'danger' : ''}">Gravité: ${diag.severity_level}</span>` : ""}
+                ${diag.is_contagious !== null && diag.is_contagious !== undefined ? `<span class="tag ${diag.is_contagious ? 'danger' : 'med'}">${diag.is_contagious ? 'Contagieuse' : 'Non contagieuse'}</span>` : ""}
+                ${diag.typical_duration_days ? `<span class="tag">Durée typique: ${diag.typical_duration_days} j</span>` : ""}
                 ${diag.inferred_types.map(t => `<span class="tag owl">${t}</span>`).join("")}
               </div>
               <div style="font-size:0.83rem; margin-top:6px;">
                 <strong>Symptômes concordants :</strong> ${diag.matched_symptoms_fr.join(", ")}<br/>
                 <strong>Organes atteints (via <code>partOf</code>) :</strong> ${diag.inferred_organs_fr.join(", ")}<br/>
-                ${diag.pathogens_fr.length ? `<strong>Agents pathogènes :</strong> ${diag.pathogens_fr.join(", ")}` : ""}
+                ${diag.pathogens_fr.length ? `<strong>Agents pathogènes :</strong> ${diag.pathogens_fr.join(", ")}<br/>` : ""}
+                ${idx === 0 && diag.clinical_guideline ? `<strong>Recommandation (<code>clinicalGuideline</code>) :</strong> ${diag.clinical_guideline}` : ""}
               </div>
             </div>
           `;
@@ -634,12 +638,22 @@
 
       html += `<h3>Recommandations Thérapeutiques &amp; Sécurité Médicamenteuse</h3><div>`;
       d.recommended_medications.forEach(m => {
-        html += `<span class="tag med">✓ ${m.label_fr} (SNOMED ${m.snomed_code || "N/A"})</span>`;
+        const rx = m.requires_prescription === true ? "Ordonnance" : (m.requires_prescription === false ? "Sans ordonnance" : "");
+        const relief = m.relieved_symptoms_fr && m.relieved_symptoms_fr.length ? ` — soulage : ${m.relieved_symptoms_fr.join(", ")}` : "";
+        html += `<span class="tag med">✓ ${m.label_fr}${rx ? ` (${rx})` : ""} [SNOMED ${m.snomed_code || "N/A"}]${relief}</span>`;
       });
       d.contraindicated_medications.forEach(m => {
         html += `<span class="tag danger">✕ ${m.label_fr} — ${m.reason}</span>`;
       });
       html += `</div>`;
+
+      if (d.owl_patient_assertions && d.owl_patient_assertions.diagnosedWith) {
+        html += `<h3>Assertions OWL proposées (<code>Patient</code> ABox)</h3><div style="font-size:0.82rem; color:var(--muted);">
+          <code>severityLevel</code> : <span class="tag">${d.owl_patient_assertions.severityLevel}</span> |
+          <code>diagnosedWith</code> : <span class="tag owl">${d.owl_patient_assertions.diagnosedWith}</span> |
+          <code>prescribedMedication</code> : ${d.owl_patient_assertions.prescribedMedication.map(x => `<span class="tag med">${x}</span>`).join("")}
+        </div>`;
+      }
 
       html += `<h3>Trace Explicable du Moteur d'Inférence</h3><ul class="trace-list">`;
       d.reasoning_trace.forEach(line => {
@@ -701,25 +715,30 @@
         <div class="kpi"><div class="val">${k.val}</div><div class="lbl">${k.lbl}</div></div>
       `).join("");
 
-      let patHtml = `<table class="sparql-table"><thead><tr><th>Patient</th><th>Âge</th><th>Temp.</th><th>SpO2</th><th>Symptômes</th><th>Classes OWL Inférées</th></tr></thead><tbody>`;
+      let patHtml = `<table class="sparql-table"><thead><tr><th>Patient</th><th>Âge</th><th>Temp.</th><th>SpO2</th><th>Gravité</th><th>Diagnostic (<code>diagnosedWith</code>)</th><th>Prescriptions (<code>prescribedMedication</code>)</th><th>Classes OWL Inférées</th></tr></thead><tbody>`;
       APP_DATA.patients.forEach(p => {
         patHtml += `<tr>
           <td><strong>${p.name}</strong></td>
           <td>${p.age} ans</td>
           <td>${p.temperature}°C</td>
           <td>${p.spo2}%</td>
-          <td>${p.symptoms.join(", ")}</td>
+          <td><span class="tag ${p.severity_level === 'URGENT' ? 'danger' : ''}">${p.severity_level || "-"}</span></td>
+          <td>${(p.diagnosed_with_fr || p.diagnosed_with || []).join(", ") || "-"}</td>
+          <td>${(p.prescribed_medications_fr || p.prescribed_medications || []).join(", ") || "-"}</td>
           <td>${p.inferred_triage_classes.map(c => `<span class="tag owl">${c}</span>`).join(" ")}</td>
         </tr>`;
       });
       patHtml += `</tbody></table>`;
       document.getElementById("cohort-table").innerHTML = patHtml;
 
-      let disHtml = `<table class="sparql-table"><thead><tr><th>Maladie</th><th>SNOMED CT</th><th>Organes directs</th><th>Organes inférés (partOf+)</th><th>Types OWL inférés</th></tr></thead><tbody>`;
+      let disHtml = `<table class="sparql-table"><thead><tr><th>Maladie</th><th>SNOMED CT</th><th>Gravité</th><th>Contagieuse</th><th>Durée (j)</th><th>Organes directs</th><th>Organes inférés (partOf+)</th><th>Types OWL inférés</th></tr></thead><tbody>`;
       APP_DATA.diseases.forEach(d => {
         disHtml += `<tr>
-          <td><strong>${d.label_fr}</strong></td>
+          <td><strong>${d.label_fr}</strong>${d.clinical_guideline ? `<div style="font-size:0.75rem;color:var(--muted);margin-top:3px;">${d.clinical_guideline}</div>` : ""}</td>
           <td><span class="tag snomed">${d.snomed_code || "-"}</span></td>
+          <td><span class="tag ${d.severity_level === 'URGENT' ? 'danger' : ''}">${d.severity_level || "-"}</span></td>
+          <td>${d.is_contagious === true ? "Oui" : (d.is_contagious === false ? "Non" : "-")}</td>
+          <td>${d.typical_duration_days ?? "-"}</td>
           <td>${d.direct_organs.join(", ")}</td>
           <td>${d.inferred_organs.join(", ")}</td>
           <td>${d.inferred_types.map(t => `<span class="tag owl">${t}</span>`).join(" ")}</td>
